@@ -386,7 +386,7 @@ export class GameScene extends Phaser.Scene {
     this.recarga = FORJA.cadencia;
     this.calor += FORJA.calorPorGolpe * (this.regla.calor ?? 1) * (this.tiempos.fuelle > 0 ? 0.35 : 1);
     this.polvo.explode(7, x, y + 6);
-    sfx.yunque(this.calor);
+    sfx.freir(this.calor);
     if (this.calor >= 1) {
       this.calor = 1; this.bloqueo = FORJA.bloqueo;
       this.cuenta.bloqueos++; vibrar('bloqueo');
@@ -401,7 +401,7 @@ export class GameScene extends Phaser.Scene {
     this.paralisis = MARTILLAZO.paralisis;
     this.recarga = 0.4; this.calor = 0; this.bloqueo = 0; // el golpe también descarga el calor
     this.invul = Math.max(this.invul, 0.6);
-    sfx.martillazo(); vibrar('bomba');
+    sfx.chocolatazo(); vibrar('bomba');
     let rotos = 0;
     this.temblor(420, 0.02);
     if (!REDUCIR_MOVIMIENTO) this.cameras.main.flash(200, 255, 200, 120);
@@ -719,7 +719,7 @@ export class GameScene extends Phaser.Scene {
     for (let i = 0; i < 9; i++) {
       this.time.delayedCall(i * 110, () => {
         this.restos.explode(26, x + Phaser.Math.Between(-80, 80), y + Phaser.Math.Between(-60, 60));
-        this.temblor(120, 0.008); sfx.explota();
+        this.temblor(120, 0.008); sfx.chapoteo();
       });
     }
     this.flotante(x, y, `+${pts}`, '#ffe06a', 24, 1500);
@@ -747,7 +747,7 @@ export class GameScene extends Phaser.Scene {
           e.vida -= e.tipo === 'costra' ? (c.roja || c.perfora ? DANO_COSTRA.rojo : DANO_COSTRA.normal) : 1;
           e.destello = 0.07; e.o.setTexture(e.tipo + '_b');
           if (e.vida <= 0) { this.destruir(e, c.roja); break; }
-          if (e.tipo === 'costra' && !c.roja) sfx.rebote(); else sfx.impacto();
+          if (e.tipo === 'costra' && !c.roja) sfx.rebote(); else sfx.mojar();
         }
         if (e.viva && this.invul <= 0 && toca(e.o, this.brasa, d.mw + 18, d.mh + 28)) {
           this.destruir(e, false);
@@ -769,7 +769,7 @@ export class GameScene extends Phaser.Scene {
       if (!toca(c.o, j.o, j.mw, j.mh)) continue;
       gastar(c, j);
       if (this.combo) this.comboT = COMBO.tiempo; // golpear al jefe mantiene la cadena
-      if (j.abierto) sfx.impacto(); else sfx.rebote();
+      if (j.abierto) sfx.mojar(); else sfx.rebote();
       if (j.golpear(c.roja ? 1.5 : 1)) this.matarJefe(); // al rojo también hace más daño al jefe
     }
 
@@ -800,7 +800,7 @@ export class GameScene extends Phaser.Scene {
     this.puntos += pts;
     this.restos.explode(e.tipo === 'saco' ? 28 : 12, x, y);
     e.o.destroy();
-    sfx.explota();
+    sfx.chapoteo();
     if (e.tipo === 'saco') { this.congelado = 0.05; this.temblor(130, 0.006); }
     this.flotante(x, y, `+${pts}`, roja ? '#ff9a26' : '#ffffff', roja ? 18 : 13, 650);
     if (e.tipo === 'vaina') for (const l of [-1, 0, 1]) this.soltarLibre('larva', x + l * 16, y, l * 70, 135 + this.oleada * 4, 120);

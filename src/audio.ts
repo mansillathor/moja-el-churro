@@ -35,42 +35,77 @@ function tono(tipo: OscillatorType, de: number, a: number, dur: number, vol: num
   o.start(t); o.stop(t + dur);
 }
 
-function ruido(dur: number, vol: number, corte: number) {
+// Soplo de ruido. "a" mueve el filtro hasta otra frecuencia; "ataque" hace que entre poco a poco
+function ruido(dur: number, vol: number, corte: number, o: { tipo?: BiquadFilterType; a?: number; espera?: number; ataque?: number; q?: number } = {}) {
   if (!ctx || !salida || ctx.state !== 'running') return;
+  const t = ctx.currentTime + (o.espera ?? 0);
   const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate);
   const d = b.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
   const f = ctx.createBufferSource(), q = ctx.createBiquadFilter(), g = ctx.createGain();
-  f.buffer = b; q.type = 'lowpass'; q.frequency.value = corte; g.gain.value = vol;
+  f.buffer = b; q.type = o.tipo ?? 'lowpass'; q.Q.value = o.q ?? 1;
+  q.frequency.setValueAtTime(corte, t);
+  if (o.a) q.frequency.exponentialRampToValueAtTime(o.a, t + dur);
+  g.gain.setValueAtTime(o.ataque ? 0.001 : vol, t);
+  if (o.ataque) g.gain.exponentialRampToValueAtTime(vol, t + o.ataque);
   f.connect(q).connect(g).connect(salida);
-  f.start();
+  f.start(t);
 }
 
+const azar = (a: number, b: number) => a + Math.random() * (b - a);
+// Burbuja: un tono que sube muy deprisa, como una gota al caer en una taza
+const burbuja = (f: number, vol: number, espera = 0, dur = 0.07) => tono('sine', f, f * 2.3, dur, vol, espera);
+// Aceite saltando: chasquidos sueltos y agudos
+const chasquidos = (n: number, durante: number, vol: number) => {
+  for (let i = 0; i < n; i++) ruido(0.012, azar(vol * 0.5, vol), azar(3500, 8000), { tipo: 'bandpass', espera: azar(0, durante), q: 2 });
+};
+
+let ultimoChapoteo = -1;
+
 export const sfx = {
-  // Golpe en el yunque: sube de tono con el calor y así se oye venir el bloqueo
-  yunque: (calor: number) => {
-    const f = 900 + calor * 700;
-    tono('triangle', f, f * 0.97, 0.16, 0.2); tono('sine', f * 2.76, f * 2.7, 0.1, 0.1); ruido(0.03, 0.3, 4000);
+  // Churro al aceite: chisporrotea más agudo y más vivo con el calor, y así se oye venir el quemado
+  freir: (calor: number) => {
+    ruido(0.11, 0.2 + calor * 0.14, 3200 + calor * 3600, { tipo: 'bandpass', q: 0.8 });
+    chasquidos(calor > 0.6 ? 3 : 1, 0.09, 0.9);
+    tono('triangle', 260 + calor * 260, 180 + calor * 200, 0.06, 0.16);
   },
-  carga: () => tono('sawtooth', 70, 420, 0.42, 0.25),
-  martillazo: () => {
-    ruido(0.9, 1.2, 1100); tono('sine', 150, 28, 0.9, 0.9);
-    tono('triangle', 620, 600, 1.3, 0.35); tono('sine', 1711, 1690, 1, 0.18);
+  // La jarra se inclina: gorgoteo que se acelera
+  carga: () => [0, 0.11, 0.2, 0.27, 0.33, 0.38].forEach((t, i) => burbuja(170 + i * 45, 0.4, t, 0.09)),
+  chocolatazo: () => {
+    ruido(1, 1.1, 2600, { a: 180 }); tono('sine', 170, 30, 0.8, 0.75);            // ¡chof!
+    ruido(0.7, 0.5, 500, { espera: 0.18, a: 1500, ataque: 0.2 });                // ola que resbala
+    for (let i = 0; i < 9; i++) burbuja(azar(180, 520), 0.26, 0.3 + i * 0.09);   // goteo final
   },
-  mejora: () => [523, 659, 784, 1047].forEach((f, i) => tono('square', f, f, 0.09, 0.14, i * 0.06)),
-  escudo: () => { tono('triangle', 1400, 500, 0.3, 0.4); ruido(0.15, 0.4, 5000); },
-  rayo: () => { tono('sawtooth', 1300, 180, 0.5, 0.3); ruido(0.45, 0.5, 6000); },
-  aplasta: () => { ruido(0.6, 1.2, 600); tono('square', 90, 28, 0.5, 0.5); tono('triangle', 480, 460, 0.6, 0.2); },
-  alerta: () => [0, 0.35, 0.7].forEach(t => tono('sawtooth', 196, 147, 0.28, 0.25, t)),
-  rebote: () => tono('square', 190, 170, 0.04, 0.12),
-  impacto: () => tono('triangle', 240, 120, 0.07, 0.4),
-  explota: () => { ruido(0.22, 0.6, 1600); tono('sawtooth', 200, 45, 0.2, 0.25); },
-  dano: () => { ruido(0.45, 1, 700); tono('square', 130, 35, 0.45, 0.4); },
-  sobrecarga: () => { ruido(0.9, 0.6, 5500); tono('square', 660, 220, 0.3, 0.2); },
-  listo: () => { tono('triangle', 440, 440, 0.08, 0.35); tono('triangle', 660, 660, 0.12, 0.35, 0.08); },
-  golpe: () => { ruido(0.25, 0.7, 900); tono('triangle', 170, 50, 0.3, 0.6); },
-  oleada: () => [220, 277, 330, 440].forEach((f, i) => tono('square', f, f, 0.12, 0.16, i * 0.09)),
-  fin: () => [330, 262, 220, 147].forEach((f, i) => tono('sawtooth', f, f * 0.96, 0.28, 0.2, i * 0.2)),
+  mejora: () => [523, 659, 784, 1047].forEach((f, i) => { tono('triangle', f, f, 0.16, 0.3, i * 0.06); tono('sine', f * 3, f * 3, 0.08, 0.06, i * 0.06); }),
+  // Cucurucho de papel que se arruga
+  escudo: () => { for (let i = 0; i < 6; i++) ruido(0.05, azar(0.6, 1.1), azar(1800, 4500), { tipo: 'bandpass', espera: i * 0.035 }); tono('triangle', 520, 240, 0.18, 0.3); },
+  // Chorro de azúcar cayendo sobre el mostrador
+  rayo: () => { ruido(0.55, 0.45, 7500, { tipo: 'highpass', a: 3500, ataque: 0.05 }); ruido(0.45, 0.3, 1400, { tipo: 'bandpass' }); tono('triangle', 700, 160, 0.3, 0.2); },
+  // Sellazo del Inspector: golpe de madera y papeles
+  aplasta: () => { ruido(0.35, 1.3, 500); tono('square', 120, 38, 0.28, 0.5); tono('triangle', 330, 210, 0.12, 0.4); ruido(0.3, 0.3, 4200, { tipo: 'bandpass', espera: 0.12 }); },
+  alerta: () => [0, 0.35, 0.7].forEach(t => { tono('sawtooth', 392, 370, 0.18, 0.28, t); tono('sawtooth', 294, 277, 0.2, 0.28, t + 0.14); }),
+  // Loza que no cede
+  rebote: () => { tono('triangle', 1250, 1180, 0.05, 0.16); tono('sine', 2900, 2850, 0.03, 0.06); },
+  // Churro que entra en la taza: ¡plop!
+  mojar: () => { burbuja(azar(300, 380), 0.36); ruido(0.05, 0.16, 1300, { espera: 0.02 }); },
+  // Taza vencida: chapoteo y tintineo de loza
+  chapoteo: () => {
+    // Si caen varias a la vez, suena como una sola: así no satura con el chocolatazo
+    const ahora = ctx?.currentTime ?? 0;
+    if (Math.abs(ahora - ultimoChapoteo) < 0.04) return;
+    ultimoChapoteo = ahora;
+    ruido(0.2, 0.36, 2400, { a: 500 }); burbuja(azar(220, 300), 0.24, 0.02, 0.1); burbuja(azar(380, 520), 0.14, 0.09); tono('triangle', azar(1900, 2300), 1800, 0.07, 0.07, 0.03);
+  },
+  dano: () => { ruido(0.4, 1, 900, { a: 200 }); tono('square', 220, 60, 0.4, 0.35); tono('triangle', 1500, 900, 0.12, 0.25); },
+  // Aceite quemado: siseo largo con chasquidos
+  sobrecarga: () => { ruido(1, 0.4, 5200, { tipo: 'bandpass', a: 2400, q: 0.6 }); chasquidos(12, 0.6, 0.9); tono('square', 440, 165, 0.3, 0.2); },
+  // Campanilla del mostrador
+  listo: () => { tono('sine', 1568, 1560, 0.35, 0.28); tono('sine', 3136, 3120, 0.2, 0.1); tono('sine', 1568, 1560, 0.3, 0.2, 0.12); },
+  golpe: () => { ruido(0.2, 0.7, 1100, { a: 300 }); tono('triangle', 170, 50, 0.28, 0.55); burbuja(300, 0.3, 0.05); },
+  // Toque de charanga
+  oleada: () => [392, 523, 659, 784].forEach((f, i) => { tono('sawtooth', f, f, i === 3 ? 0.3 : 0.1, 0.11, i * 0.1); tono('square', f / 2, f / 2, i === 3 ? 0.3 : 0.1, 0.08, i * 0.1); }),
+  // La charanga se desinfla
+  fin: () => [392, 370, 349, 330].forEach((f, i) => tono('sawtooth', f, f * (i === 3 ? 0.72 : 0.97), i === 3 ? 0.9 : 0.26, 0.2, i * 0.28)),
 };
 
 // Nota programada en un instante exacto, para la música
