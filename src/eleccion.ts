@@ -29,7 +29,7 @@ export class Eleccion {
       texto(270, Y[i] + 8, p.efecto, 12, '#ffffff');
       if (p.max > 1) texto(270, Y[i] + 36, `NIVEL ${niveles[t] + 1} DE ${p.max}`, 10, '#a89cae');
     });
-    texto(270, 697, esTactil() ? 'TOCA UNA' : 'FLECHAS Y ENTER, O RATON', 11, '#a89cae');
+    texto(270, 697, esTactil() ? 'TOCA UNA' : 'W-S O FLECHAS, ELIGE CON G O ENTER', 11, '#a89cae');
     this.pintar();
   }
 
@@ -45,9 +45,9 @@ export class Eleccion {
 
   tecla(code: string) {
     const n = this.opciones.length;
-    if (code === 'ArrowUp' || code === 'ArrowLeft') this.marcada = (this.marcada + n - 1) % n;
-    else if (code === 'ArrowDown' || code === 'ArrowRight') this.marcada = (this.marcada + 1) % n;
-    else if (code === 'Enter') { this.elegir(this.marcada); return; }
+    if (['ArrowUp', 'ArrowLeft', 'KeyW'].includes(code)) this.marcada = (this.marcada + n - 1) % n;
+    else if (['ArrowDown', 'ArrowRight', 'KeyS'].includes(code)) this.marcada = (this.marcada + 1) % n;
+    else if (code === 'Enter' || code === 'KeyG') { this.elegir(this.marcada); return; }
     this.pintar();
   }
 
