@@ -1,0 +1,22 @@
+import Phaser from 'phaser';
+import { FUENTE } from './config';
+
+/** Botón rectangular del estilo del juego */
+export class Boton {
+  private caja: Phaser.GameObjects.Rectangle;
+  private txt: Phaser.GameObjects.Text;
+
+  constructor(s: Phaser.Scene, private x: number, private y: number, private w: number, private h: number, t: string, tam: number, depth: number, visible = true) {
+    this.caja = s.add.rectangle(x, y, w, h, 0x231f2a, 0.9).setStrokeStyle(3, 0xff7a1a).setDepth(depth);
+    this.txt = s.add.text(x, y, t, { fontFamily: FUENTE, fontSize: `${tam}px`, color: '#ffffff' }).setOrigin(0.5).setDepth(depth + 1);
+    this.ver(visible);
+  }
+
+  get visible() { return this.caja.visible; }
+  ver(si: boolean) { this.caja.setVisible(si); this.txt.setVisible(si); }
+
+  /** true si el dedo está encima, con algo de holgura */
+  toca(p: Phaser.Input.Pointer) {
+    return this.visible && Math.abs(p.x - this.x) < this.w / 2 + 8 && Math.abs(p.y - this.y) < this.h / 2 + 8;
+  }
+}

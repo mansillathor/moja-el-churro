@@ -1,0 +1,21 @@
+{
+  "name": "moja-el-churro",
+  "private": true,
+  "version": "0.5.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "unico": "npm run build && node unir.mjs",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "@fontsource/press-start-2p": "^6.0.0",
+    "phaser": "^4.3.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "license": "UNLICENSED"
+}

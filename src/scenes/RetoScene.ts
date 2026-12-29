@@ -1,0 +1,42 @@
+import Phaser from 'phaser';
+import { ANCHO, FUENTE } from '../config';
+import { Boton } from '../boton';
+import { Estrellas } from '../starfield';
+import { activarAudio, sfx } from '../audio';
+import { diaMes, hoy, mejorDe, racha, reglaDe } from '../diario';
+
+export class RetoScene extends Phaser.Scene {
+  private estrellas!: Estrellas;
+
+  constructor() { super('Reto'); }
+
+  create() {
+    const fecha = hoy(), regla = reglaDe(fecha), mejor = mejorDe(fecha), dias = racha(fecha);
+    this.estrellas = new Estrellas(this);
+    const texto = (y: number, t: string, tam: number, color: string) =>
+      this.add.text(270, y, t, { fontFamily: FUENTE, fontSize: `${tam}px`, color, align: 'center', lineSpacing: 10 }).setOrigin(0.5).setDepth(5);
+    texto(120, 'RETO DIARIO', 28, '#ffe06a');
+    texto(170, diaMes(fecha), 20, '#ffc58a');
+    this.add.rectangle(270, 310, ANCHO - 60, 170, 0x5a2410, 0.8).setStrokeStyle(3, 0xff7a1a).setDepth(4);
+    texto(255, 'REGLA DE HOY', 12, '#ffc58a');
+    texto(305, regla.nombre, 24, '#ffffff');
+    texto(355, regla.efecto, 14, '#ffe06a');
+    texto(450, 'LAS MISMAS OLEADAS Y JEFES\nPARA TODOS, SOLO HOY', 13, '#a89cae');
+    texto(540, mejor ? `TU MEJOR HOY: ${mejor}` : 'AUN NO HAS JUGADO HOY', 16, '#ffffff');
+    if (dias) texto(585, `RACHA: ${dias} ${dias === 1 ? 'DIA' : 'DIAS'}`, 16, '#ff9a26');
+
+    const jugar = new Boton(this, 270, 690, 340, 68, 'JUGAR', 18, 4), volver = new Boton(this, 270, 790, 340, 60, 'VOLVER', 16, 4);
+    const empezar = () => { sfx.oleada(); this.scene.start('Juego', { oleada: 1, diario: hoy() }); };
+    const salir = () => { sfx.rebote(); this.scene.start('Intro', { directo: true }); };
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      activarAudio();
+      if (jugar.toca(p)) empezar(); else if (volver.toca(p)) salir();
+    });
+    this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      if (e.code === 'Enter') empezar(); else if (e.code === 'Escape' || e.code === 'KeyR') salir();
+    });
+  }
+
+  update(_t: number, ms: number) { this.estrellas.update(Math.min(ms, 50) / 1000); }
+}
