@@ -1,0 +1,100 @@
+CÓMO CAMBIAR EL JUEGO SIN TOCAR CÓDIGO
+======================================
+
+1. Cambia lo que quieras en esta carpeta (imágenes, textos o sonidos).
+2. Doble clic en "1 PROBAR": se abre el juego en tu ordenador. Al guardar
+   otro cambio, la página se actualiza sola.
+3. Si te gusta, doble clic en "2 PUBLICAR": revisa todo, te enseña qué va a
+   subir y te pregunta antes de publicarlo.
+
+¿TE HAS EQUIVOCADO? Borra ese archivo (o esa línea del texto) y vuelve el
+original. No se puede romper el juego desde aquí.
+
+
+IMÁGENES (carpeta "imagenes")
+-----------------------------
+Sustituye el archivo por otro CON EL MISMO NOMBRE. Tiene que ser PNG, y con
+fondo transparente para que no se vea un recuadro.
+Sirve cualquier tamaño: el juego lo ajusta al hueco sin deformarlo. Queda
+mejor si respetas la proporción de la lista. Los dibujos son pequeños en
+pantalla: funcionan mejor formas simples y colores vivos.
+
+  churrero                 78 x 84     el protagonista
+  perol                    69 x 27     delante del protagonista
+  espumadera               30 x 42     la que sube y baja
+  churro-perol             27 x 6      el churro sobre el perol
+  jarra                    39 x 42     el chocolatazo (botón y marcador)
+  racion-1, racion-2       24 x 30     una vida: se alternan para moverse
+  racion-vacia             24 x 30     una vida perdida
+  churro                   12 x 30     tu disparo
+  churro-a-punto           12 x 30     disparo con el aceite en su punto
+  churro-crujiente         12 x 30     disparo que atraviesa
+  gota-chocolate           18 x 18     el disparo de los enemigos
+  enemigo-taza             48 x 36
+  enemigo-aguja            30 x 39
+  enemigo-saco             54 x 45
+  enemigo-pan-duro         48 x 33     el que solo cede con aceite en su punto
+  enemigo-bote-azucar      42 x 45
+  enemigo-mosca            30 x 21
+  terron, terron-dorado    42 x 33     los de la lluvia
+  jefe-cafetera            184 x 168   y jefe-cafetera-ataque
+  jefe-azucarero           152 x 152   y jefe-azucarero-ataque
+  jefe-azucarero-sobre     48 x 24     los sobres que lo protegen
+  jefe-inspector           144 x 144   y jefe-inspector-ataque
+  mejora-abanico, mejora-aceite, mejora-crujiente,
+  mejora-escudo, mejora-bomba   45 x 45     las que caen
+  titulo-M, titulo-O, titulo-J, titulo-A   83 x 113   letras de la portada
+  titulo-EL                83 x 55
+  titulo-CHURRO            498 x 106
+  mostrador                540 x 126   la parte de abajo
+
+En los jefes, la imagen "-ataque" es la que se ve cuando se les puede hacer
+daño: tiene que distinguirse bien de la normal.
+
+Dos archivos que no están y puedes añadir:
+  fondo                    540 x 960   fondo de todas las pantallas (mejor oscuro)
+  titulo                   500 x 300   un título entero, en vez de las letras
+
+
+TEXTOS (archivo "textos.txt")
+-----------------------------
+Ábrelo con doble clic y cambia lo que va a la derecha del signo =
+Las instrucciones están al principio del archivo.
+
+
+SONIDOS (carpeta "sonidos")
+---------------------------
+Está vacía porque los originales los crea el propio juego. Para cambiar uno,
+mete un MP3, WAV o M4A con uno de estos nombres (por ejemplo, freir.mp3):
+
+  freir                cada disparo: suena MUCHO, que sea corto y suave
+  mojar                un churro da a un enemigo
+  chapoteo             enemigo vencido
+  loza                 golpe que no hace daño, y botones del menú
+  chocolatazo-carga    al lanzar la jarra
+  chocolatazo          la explosión
+  mejora               al coger una mejora
+  escudo               se rompe el cucurucho de papel
+  aceite-quemado       te has pasado de calor
+  campanilla           el aceite vuelve a estar listo, y sube el combo
+  golpe-recibido       pierdes una vida
+  oleada               empieza una oleada
+  fin                  fin de la partida
+  jefe-alerta          aparece un jefe
+  jefe-azucar          el chorro del Azucarero
+  jefe-sellazo         el golpe del Inspector
+  titulo-golpe         cada letra que cae en la portada
+
+Música (se repite sola; mejor de menos de 3 MB):
+  musica-portada, musica-partida, musica-evento, musica-jefe
+
+El volumen de cada uno se cambia en "volumenes.txt".
+
+
+ANTES DE PUBLICAR
+-----------------
+- La web y los archivos son públicos. Usa solo imágenes y sonidos tuyos o con
+  permiso: nada de personajes, marcas ni canciones de otros.
+- Los sonidos pueden llevar dentro el nombre del autor. En las imágenes,
+  "2 PUBLICAR" quita esos datos; en los sonidos no.
+- Aquí no se cambia la dificultad: está en src/config.ts.

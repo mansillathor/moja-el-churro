@@ -9,6 +9,7 @@ import { Brasa } from '../brasa';
 import { crearJefe, TIPOS_JEFE, type Acciones, type Disparo, type Jefe, type TipoJefe } from '../boss';
 import { BOTON, Controles } from '../controls';
 import { anotarReto, compartir, diaMes, mejorDe, reglaDe, type Regla } from '../diario';
+import { encajar, T } from '../textos';
 import { Eleccion } from '../eleccion';
 import { Estrellas } from '../starfield';
 import { activarAudio, alternarSonido, sfx } from '../audio';
@@ -24,12 +25,6 @@ interface Bala { o: Phaser.GameObjects.Image; vx: number; vy: number }
 interface Chispa extends Bala { roja: boolean; perfora: boolean; tocados: Set<object> }
 interface Capsula { o: Phaser.GameObjects.Image; tipo: TipoMejora }
 
-// Ración de 8x10: churros en su cucurucho. Dos fotogramas para que se mueva un poco. 1 y 2 = churro, 3 = papel
-const LLAMA = [
-  ['.21..21.', '.21.221.', '.21.2121', '22122121', '33333333', '31333313', '.333333.', '.331133.', '..3333..', '...33...'],
-  ['.....21.', '.21.221.', '.21.2121', '22122121', '33333333', '31333313', '.333333.', '.331133.', '..3333..', '...33...'],
-];
-const RESCOLDO = ['........', '........', '........', '........', '22222222', '23333332', '.233332.', '.233332.', '..2332..', '...22...'];
 const pistasVistas = new Set<number | string>();
 let ultimoPrimero: TipoJefe | null = null;
 const TEMPORALES = ['abanico', 'fuelle', 'perfora'] as const;
@@ -49,6 +44,7 @@ export class GameScene extends Phaser.Scene {
   private aviso!: Phaser.GameObjects.Text;
   private iconos!: Record<(typeof TEMPORALES)[number], Phaser.GameObjects.Image>;
   private bombasHud: Phaser.GameObjects.Image[] = [];
+  private vidasHud: Phaser.GameObjects.Image[] = [];
   private botonBomba!: Phaser.GameObjects.Image;
   private polvo!: Phaser.GameObjects.Particles.ParticleEmitter;
   private restos!: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -146,7 +142,7 @@ export class GameScene extends Phaser.Scene {
     this.crearHud();
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
       if (e.repeat) return;
-      if (e.code === 'KeyM') this.mensaje(alternarSonido() ? 'SONIDO: OFF' : 'SONIDO: ON', 700);
+      if (e.code === 'KeyM') this.mensaje(T(alternarSonido() ? 'partida.sonido_no' : 'partida.sonido_si'), 700);
       else if ((e.code === 'KeyP' || e.code === 'Escape') && !this.fin) this.pausar(!this.pausado);
       else if (e.code === 'Escape' && this.puesto < 0) this.salir(); // con marca, antes va el nombre
       else if (this.eleccion && !this.pausado) this.eleccion.tecla(e.code);
@@ -169,7 +165,7 @@ export class GameScene extends Phaser.Scene {
       this.dedoCompartir = -1;
       if (!pulsado || !b?.toca(p) || !this.diario) return;
       void compartir(this.diario, this.puntos, this.oleada, this.comboMax).then(r => {
-        if (r !== 'compartido' && this.btnCompartir === b) this.flotante(270, 780, r === 'copiado' ? 'COPIADO: PEGALO DONDE QUIERAS' : 'NO SE HA PODIDO COPIAR', '#ffe06a', 13, 2500);
+        if (r !== 'compartido' && this.btnCompartir === b) this.flotante(270, 780, T(r === 'copiado' ? 'partida.copiado' : 'partida.no_copiado'), '#ffe06a', 13, 2500);
       });
     });
 
@@ -217,7 +213,7 @@ export class GameScene extends Phaser.Scene {
     this.btnSeguir.ver(si); this.btnSalir.ver(si); this.btnMenu.ver(!si);
     if (si) musica.parar(); else this.ponerMusica();
     this.tweens.killTweensOf(this.aviso);
-    this.aviso.setAlpha(1).setScale(1).setPosition(270, si ? 300 : 400).setText(si ? 'PAUSA' : '');
+    this.aviso.setAlpha(1).setScale(1).setPosition(270, si ? 300 : 400).setText(si ? T('partida.pausa') : '');
   }
 
   // Más pulsaciones por minuto según avanza la partida
@@ -228,7 +224,7 @@ export class GameScene extends Phaser.Scene {
   private mensaje(t: string, ms = 1100) {
     if (this.pausado || this.fin) return;
     this.tweens.killTweensOf(this.aviso);
-    this.aviso.setText(t).setAlpha(1).setScale(1.25);
+    encajar(this.aviso.setText(t), 24, 430).setAlpha(1).setScale(1.25);
     this.tweens.add({ targets: this.aviso, scale: 1, duration: 180 });
     this.tweens.add({ targets: this.aviso, alpha: 0, delay: ms, duration: 250 });
   }
@@ -293,7 +289,7 @@ export class GameScene extends Phaser.Scene {
     const l = this.colaLogros.shift();
     this.txtLogro.setVisible(!!l);
     if (!l) return;
-    this.txtLogro.setText(`LOGRO: ${LOGROS[l].nombre}`);
+    encajar(this.txtLogro.setText(T('partida.logro', { nombre: LOGROS[l].nombre })), 14);
     this.logroT = 2.4;
     sfx.mejora();
   }
@@ -313,7 +309,7 @@ export class GameScene extends Phaser.Scene {
     if (this.combo >= 20) this.logro('cadena');
     if (this.combo >= 60) this.logro('eterna');
     if (this.multiplicador > antes) {
-      this.flotante(this.brasa.x, this.brasa.y - 90, `COMBO x${this.multiplicador}`, '#ffe06a', 18, 1100);
+      this.flotante(this.brasa.x, this.brasa.y - 90, T('partida.combo', { n: this.multiplicador }), '#ffe06a', 18, 1100);
       sfx.listo();
     }
   }
@@ -526,7 +522,7 @@ export class GameScene extends Phaser.Scene {
       const n = this.oleada / JEFE.cada;
       this.cuenta.bombasJefe = this.cuenta.danoJefe = 0;
       const j = this.jefe = crearJefe(this, this.ordenJefes[(n - 1) % this.ordenJefes.length], n);
-      this.mensaje(`¡ALERTA!\n\n${j.nombre}`, 1700);
+      this.mensaje(T('partida.alerta', { jefe: j.nombre }), 1700);
       this.mostrarPista(j.nombre, j.consejo);
       sfx.alerta();
       this.ponerMusica();
@@ -537,26 +533,26 @@ export class GameScene extends Phaser.Scene {
     this.ponerMusica();
     if (this.evento === 'lluvia') {
       this.lluvia = LLUVIA.dura; this.gota = 1.6; this.gotas = 0;
-      this.mensaje('LLUVIA\nDE TERRONES', 1600);
-    } else if (this.evento === 'apagon') this.mensaje('APAGON', 1600);
-    else if (this.evento === 'enjambre') this.mensaje('NUBE DE MOSCAS', 1600);
-    else if (this.oleada === 1 && this.diario) this.mensaje(`RETO DIARIO\n\n${this.regla.nombre}`, 1800);
-    else if (this.oleada % JEFE.cada === 1) this.mensaje(`OLEADA ${this.oleada}\n\n${this.cambiarSector()}`, 1800);
-    else this.mensaje(`OLEADA ${this.oleada}`);
+      this.mensaje(T('evento.lluvia'), 1600);
+    } else if (this.evento === 'apagon') this.mensaje(T('evento.apagon'), 1600);
+    else if (this.evento === 'enjambre') this.mensaje(T('evento.enjambre'), 1600);
+    else if (this.oleada === 1 && this.diario) this.mensaje(`${T('reto.titulo')}\n\n${this.regla.nombre}`, 1800);
+    else if (this.oleada % JEFE.cada === 1) this.mensaje(`${T('partida.oleada', { n: this.oleada })}\n\n${this.cambiarSector()}`, 1800);
+    else this.mensaje(T('partida.oleada', { n: this.oleada }));
     if (this.oleada > 1) sfx.oleada();
     this.ensenar();
   }
 
   // Explica la novedad de cada oleada, sin parar el juego y una vez por visita
   private ensenar() {
-    const tactil = esTactil();
+    const modo = esTactil() ? 'movil' : 'teclado';
     const pistas: Record<number, string> = {
-      1: `${tactil ? 'DEDO ARRIBA: MOVER Y FREIR\nDEDO ABAJO: SOLO MOVER' : 'ESPACIO PARA FREIR'}\nSIN RACIONES, SE CIERRA`,
-      2: `CHOCOLATAZO: ${tactil ? 'TOCA LA JARRA' : 'TECLA B'}\nEMPAPA Y PARALIZA A TODOS`,
-      3: 'ESQUIVA LOS TERRONES\nLOS DORADOS DAN MEJORAS',
-      4: 'PAN DURO: ACEITE EN SU PUNTO\nSI TE PASAS, SE QUEMA',
-      6: 'LOS BOTES DE AZUCAR SUELTAN MOSCAS',
-      8: 'TUS CHURROS DAN LUZ',
+      1: T(`consejo.1.${modo}`),
+      2: T(`consejo.2.${modo}`),
+      3: T('consejo.3'),
+      4: T('consejo.4'),
+      6: T('consejo.6'),
+      8: T('consejo.8'),
     };
     // En el reto, los eventos y las bombas pueden no coincidir con la explicación
     if ((this.oleada === 2 && !this.maxBombas) || (this.oleada === 3 && this.evento !== 'lluvia') || (this.oleada === 8 && this.evento !== 'apagon')) return;
@@ -566,7 +562,7 @@ export class GameScene extends Phaser.Scene {
   private mostrarPista(clave: number | string, p: string) {
     if (pistasVistas.has(clave)) return;
     pistasVistas.add(clave);
-    this.pista.setText(p).setVisible(true);
+    encajar(this.pista.setText(p), 14).setVisible(true);
     this.time.delayedCall(4500, () => this.pista.setVisible(false));
   }
 
@@ -723,7 +719,7 @@ export class GameScene extends Phaser.Scene {
       });
     }
     this.flotante(x, y, `+${pts}`, '#ffe06a', 24, 1500);
-    this.mensaje(`JEFE EMPAPADO\n\n+1 RACION${this.maxBombas ? '  +1 JARRA' : ''}`, 2000);
+    this.mensaje(T(this.maxBombas ? 'partida.jefe_vencido_bomba' : 'partida.jefe_vencido'), 2000);
     this.soltarMejora(x, y);
     this.espera = 3;
   }
@@ -811,6 +807,7 @@ export class GameScene extends Phaser.Scene {
 
   private flotante(x: number, y: number, t: string, color: string, tam: number, ms: number) {
     const o = this.add.text(x, y, t, { fontFamily: FUENTE, fontSize: `${tam}px`, color }).setOrigin(0.5).setDepth(20);
+    encajar(o, tam);
     o.x = Phaser.Math.Clamp(x, o.width / 2 + 10, ANCHO - o.width / 2 - 10);
     this.tweens.add({ targets: o, y: y - 42, alpha: 0, duration: ms, ease: 'Quad.easeIn', onComplete: () => o.destroy() });
   }
@@ -848,11 +845,14 @@ export class GameScene extends Phaser.Scene {
     this.add.rectangle(270, 400, ANCHO, 330, 0x1d1420, 0.94).setDepth(39);
     this.add.rectangle(270, 236, ANCHO, 4, 0xff7a1a).setDepth(39);
     this.add.rectangle(270, 564, ANCHO, 4, 0xff7a1a).setDepth(39);
-    this.aviso.setPosition(270, 400).setAlpha(1).setScale(1).setFontSize(20)
-      .setText(`${this.diario ? `RETO DEL ${diaMes(this.diario)}` : 'SE ACABO LA MASA'}\n\n${this.puntos} PUNTOS\nCOMBO MAXIMO: ${this.comboMax}\n${this.diario ? (recordReto ? '¡TU MEJOR DE HOY!' : `MEJOR DE HOY: ${mejorDe(this.diario)}`) : this.puesto === 0 ? '¡NUEVA MARCA!' : entra ? `PUESTO ${this.puesto + 1}` : `MEJOR: ${mejor()}`}\n\nENTER O TOCA\n${entra ? 'PARA TU NOMBRE' : 'PARA REPETIR'}`);
+    this.aviso.setPosition(270, 400).setAlpha(1).setScale(1);
+    const titulo = this.diario ? T('fin.titulo_reto', { fecha: diaMes(this.diario) }) : T('fin.titulo');
+    const marca = this.diario ? (recordReto ? T('fin.mejor_hoy_nueva') : T('fin.mejor_hoy', { n: mejorDe(this.diario) }))
+      : this.puesto === 0 ? T('fin.nueva_marca') : entra ? T('fin.puesto', { n: this.puesto + 1 }) : T('fin.mejor', { n: mejor() });
+    encajar(this.aviso.setText(`${titulo}\n\n${T('fin.puntos', { n: this.puntos })}\n${T('fin.combo', { n: this.comboMax })}\n${marca}\n\n${T(entra ? 'fin.para_nombre' : 'fin.para_repetir')}`), 20);
     this.btnMenu.ver(false);
     this.btnSalir.ver(!entra);
-    if (this.diario) this.btnCompartir = new Boton(this, 270, 700, 340, 60, 'COMPARTIR', 16, 41);
+    if (this.diario) this.btnCompartir = new Boton(this, 270, 700, 340, 60, T('boton.compartir'), 16, 41);
   }
 
   private temblor(ms: number, f: number) { if (!REDUCIR_MOVIMIENTO) this.cameras.main.shake(ms, f); }
@@ -866,10 +866,11 @@ export class GameScene extends Phaser.Scene {
     this.txtOleada = texto(ANCHO - 18, 18, '', 16, '#ffc58a').setOrigin(1, 0);
     this.txtJefe = texto(270, 52, '', 13, '#ff9ac8').setOrigin(0.5, 0);
     this.barra = this.add.graphics().setDepth(29);
-    this.txtCalor = texto(270, 864, 'ACEITE', 12, '#ffe9c8').setOrigin(0.5, 0);
+    this.txtCalor = texto(270, 864, T('calor.normal'), 12, '#ffe9c8').setOrigin(0.5, 0);
     this.halo = this.add.image(270, 918, 'brillo').setTint(0xff8a2a).setScale(2.2, 1).setBlendMode('ADD').setDepth(28).setVisible(false);
     this.pista = texto(270, 640, '', 14, '#ffe9c8').setOrigin(0.5).setBackgroundColor('#1d1420').setPadding(12, 10, 12, 10).setVisible(false);
     this.txtLogro = texto(270, 172, '', 14, '#ffe06a').setOrigin(0.5).setBackgroundColor('#5a2410').setPadding(12, 10, 12, 10).setDepth(42).setVisible(false);
+    this.vidasHud = Array.from({ length: JUGADOR.vidas + PERMANENTES.fuego.max }, (_, i) => this.add.image(18 + i * 30, 48, 'racion_1').setOrigin(0).setDepth(29));
     this.bombasHud = Array.from({ length: MARTILLAZO.cantidad + PERMANENTES.bomba.max }, () =>
       this.add.image(0, 64, 'jarra').setScale(2 / 3).setDepth(30));
     this.botonBomba = this.add.image(BOTON.x, BOTON.y, 'jarra').setDepth(30);
@@ -879,14 +880,14 @@ export class GameScene extends Phaser.Scene {
     for (const o of Object.values(this.iconos)) o.setDepth(30).setVisible(false);
     this.aviso = texto(270, 400, '', 24, '#ffe06a').setOrigin(0.5).setDepth(40);
     this.panelPausa = this.add.rectangle(270, 465, ANCHO, 430, 0x1d1420, 0.94).setDepth(39).setVisible(false);
-    this.btnMenu = new Boton(this, 270, 27, 84, 34, 'MENU', 13, 31);
-    this.btnSeguir = new Boton(this, 270, 460, 340, 60, 'SEGUIR', 16, 41, false);
-    this.btnSalir = new Boton(this, 270, 620, 340, 60, 'SALIR AL MENU', 16, 41, false);
+    this.btnMenu = new Boton(this, 270, 27, 84, 34, T('boton.menu'), 13, 31);
+    this.btnSeguir = new Boton(this, 270, 460, 340, 60, T('boton.seguir'), 16, 41, false);
+    this.btnSalir = new Boton(this, 270, 620, 340, 60, T('boton.salir'), 16, 41, false);
   }
 
   private pintarHud() {
     this.txtPuntos.setText(String(this.puntos).padStart(5, '0'));
-    this.txtOleada.setText(`OLEADA ${Math.max(1, this.oleada)}`);
+    encajar(this.txtOleada.setText(T('partida.oleada', { n: Math.max(1, this.oleada) })), 16, 190);
     const g = this.barra.clear();
     // Combo: multiplicador y tiempo que queda para seguir la cadena
     const mult = this.multiplicador;
@@ -909,7 +910,7 @@ export class GameScene extends Phaser.Scene {
     g.fillStyle(0x0b0710);
     for (let i = 1; i < 43; i++) g.fillRect(x + i * 12 - 1, y, 2, h); // tramos, como un termómetro
     g.fillStyle(0xffffff).fillRect(x + w * this.umbralRojo, y - 4, 3, h + 8); // umbral de puntos dobles
-    this.txtCalor.setText(this.bloqueo > 0 ? '¡ACEITE QUEMADO!' : caliente ? 'EN SU PUNTO x2' : 'ACEITE');
+    encajar(this.txtCalor.setText(T(this.bloqueo > 0 ? 'calor.quemado' : caliente ? 'calor.a_punto' : 'calor.normal')), 12, 300);
 
     // Botón para lanzar la bomba; las que quedan se ven arriba
     g.fillStyle(0x0b0710).fillRect(BOTON.x - 44, BOTON.y - 32, 88, 64);
@@ -918,16 +919,9 @@ export class GameScene extends Phaser.Scene {
     const nb = this.maxBombas;
     this.bombasHud.forEach((o, i) => o.setVisible(i < nb).setX(ANCHO - 32 - (nb - 1 - i) * 28).setAlpha(i < this.bombas ? 1 : 0.18));
 
-    for (let i = 0; i < this.maxVidas; i++) {
-      const vx = 18 + i * 30;
-      // Cada vida es una ración; al perderla queda el cucurucho vacío
-      const viva = i < this.vidas;
-      const dibujo = viva ? LLAMA[Math.floor(this.time.now / 170 + i) % 2] : RESCOLDO;
-      dibujo.forEach((f, fy) => [...f].forEach((v, fx) => {
-        if (v === '.') return;
-        g.fillStyle(viva ? [0xffe0a0, 0xd98a34, 0xe8453a][Number(v) - 1] : v === '2' ? 0x5a5262 : 0x3a3340).fillRect(vx + fx * 3, 48 + fy * 3, 3, 3);
-      }));
-    }
+    // Cada vida es una ración que se mueve un poco; al perderla queda el cucurucho vacío
+    this.vidasHud.forEach((o, i) => o.setVisible(i < this.maxVidas)
+      .setTexture(i < this.vidas ? `racion_${(Math.floor(this.time.now / 170 + i) % 2) + 1}` : 'racion_vacia'));
 
     // Mejoras activas con su tiempo restante
     let n = 0;
@@ -941,7 +935,7 @@ export class GameScene extends Phaser.Scene {
       g.fillStyle(MEJORAS[k].color).fillRect(ix - 22, 141, 45 * (t / this.duracion(k)), 6);
     }
 
-    this.txtJefe.setVisible(!!this.jefe).setText(this.jefe?.nombre ?? '');
+    encajar(this.txtJefe.setVisible(!!this.jefe).setText(this.jefe?.nombre ?? ''), 13, 260);
     if (this.jefe) {
       const j = this.jefe;
       g.fillStyle(0x0b0710).fillRect(150, 72, 240, 16);

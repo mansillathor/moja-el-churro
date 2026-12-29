@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { FUENTE } from '../config';
+import { encajar, T } from '../textos';
 import { Boton } from '../boton';
 import { Estrellas } from '../starfield';
 import { activarAudio, sfx } from '../audio';
@@ -37,9 +38,9 @@ export class RecordScene extends Phaser.Scene {
 
     const puntos = tabla()[this.puesto].puntos;
     this.edicion.push(
-      this.texto(270, 130, this.puesto === 0 ? '¡NUEVO RECORD!' : `PUESTO ${this.puesto + 1}`, 24, '#ffe06a'),
-      this.texto(270, 180, `${puntos} PUNTOS`, 16, '#ffffff'),
-      this.texto(270, 236, 'ELIGE TUS TRES LETRAS', 14, '#ffc58a'),
+      this.texto(270, 130, this.puesto === 0 ? T('marcas.nuevo_record') : T('fin.puesto', { n: this.puesto + 1 }), 24, '#ffe06a'),
+      this.texto(270, 180, T('fin.puntos', { n: puntos }), 16, '#ffffff'),
+      this.texto(270, 236, T('marcas.elige'), 14, '#ffc58a'),
     );
     this.cursor = this.add.rectangle(RUEDAS[0], Y_LETRA, 112, 112, 0x5a2410, 0.8).setStrokeStyle(3, 0xff7a1a).setDepth(4);
     this.edicion.push(this.cursor);
@@ -51,9 +52,9 @@ export class RecordScene extends Phaser.Scene {
       );
     }
     this.edicion.push(...this.textos);
-    this.btnGuardar = new Boton(this, 270, 660, 340, 64, 'GUARDAR', 16, 4);
-    this.btnRepetir = new Boton(this, 270, 640, 340, 64, 'JUGAR OTRA VEZ', 16, 4, false);
-    this.btnSalir = new Boton(this, 270, 740, 340, 64, 'SALIR AL MENU', 16, 4, false);
+    this.btnGuardar = new Boton(this, 270, 660, 340, 64, T('boton.guardar'), 16, 4);
+    this.btnRepetir = new Boton(this, 270, 640, 340, 64, T('boton.repetir'), 16, 4, false);
+    this.btnSalir = new Boton(this, 270, 740, 340, 64, T('boton.salir'), 16, 4, false);
     this.pintar();
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.tocar(p));
@@ -63,7 +64,7 @@ export class RecordScene extends Phaser.Scene {
   }
 
   private texto(x: number, y: number, t: string, tam: number, color: string) {
-    return this.add.text(x, y, t, { fontFamily: FUENTE, fontSize: `${tam}px`, color }).setOrigin(0.5).setDepth(5);
+    return encajar(this.add.text(x, y, t, { fontFamily: FUENTE, fontSize: `${tam}px`, color }).setOrigin(0.5).setDepth(5), tam);
   }
 
   private tocar(p: Phaser.Input.Pointer) {
@@ -119,7 +120,7 @@ export class RecordScene extends Phaser.Scene {
     for (const o of this.edicion) o.destroy();
     this.edicion = [];
     this.btnGuardar.ver(false);
-    this.texto(270, 170, 'MEJORES MARCAS', 24, '#ffe06a');
+    this.texto(270, 170, T('marcas.titulo'), 24, '#ffe06a');
     tabla().forEach((m, i) =>
       this.texto(270, 270 + i * 56, `${i + 1}  ${m.nombre}  ${String(m.puntos).padStart(6, '0')}`, 20, i === this.puesto ? '#ff9a26' : '#ffffff'));
     this.btnRepetir.ver(true);

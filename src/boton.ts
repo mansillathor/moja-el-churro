@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { encajar } from './textos';
 import { FUENTE } from './config';
 
 /** Botón rectangular del estilo del juego */
@@ -9,6 +10,7 @@ export class Boton {
   constructor(s: Phaser.Scene, private x: number, private y: number, private w: number, private h: number, t: string, tam: number, depth: number, visible = true) {
     this.caja = s.add.rectangle(x, y, w, h, 0x231f2a, 0.9).setStrokeStyle(3, 0xff7a1a).setDepth(depth);
     this.txt = s.add.text(x, y, t, { fontFamily: FUENTE, fontSize: `${tam}px`, color: '#ffffff' }).setOrigin(0.5).setDepth(depth + 1);
+    encajar(this.txt, tam, w - 14);
     this.ver(visible);
   }
 

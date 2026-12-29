@@ -1,0 +1,22 @@
+{
+  "imagenes": {
+    "churrero": "brasa", "perol": "yunque", "espumadera": "martillo", "churro-perol": "lingote",
+    "jarra": "jarra", "racion-1": "racion_1", "racion-2": "racion_2", "racion-vacia": "racion_vacia",
+    "churro": "chispa", "churro-a-punto": "chispa_roja", "churro-crujiente": "chispa_perfora", "gota-chocolate": "espora",
+    "enemigo-taza": "brote", "enemigo-aguja": "aguja", "enemigo-saco": "saco", "enemigo-pan-duro": "costra",
+    "enemigo-bote-azucar": "vaina", "enemigo-mosca": "larva", "terron": "escoria", "terron-dorado": "mena",
+    "jefe-cafetera": "matriz", "jefe-cafetera-ataque": "matriz_abierta",
+    "jefe-azucarero": "geoda", "jefe-azucarero-ataque": "geoda_abierta", "jefe-azucarero-sobre": "esquirla",
+    "jefe-inspector": "prensa", "jefe-inspector-ataque": "prensa_abierta",
+    "mejora-abanico": "m_abanico", "mejora-aceite": "m_fuelle", "mejora-crujiente": "m_perfora", "mejora-escudo": "m_temple", "mejora-bomba": "m_martillo",
+    "titulo-M": "letra_M", "titulo-O": "letra_O", "titulo-J": "letra_J", "titulo-A": "letra_A", "titulo-EL": "letra_EL", "titulo-CHURRO": "letra_CHURRO",
+    "mostrador": "fundicion"
+  },
+  "extras": { "fondo": [540, 960], "titulo": [500, 300] },
+  "sonidos": {
+    "freir": "freir", "mojar": "mojar", "chapoteo": "chapoteo", "loza": "rebote", "chocolatazo-carga": "carga", "chocolatazo": "chocolatazo",
+    "mejora": "mejora", "escudo": "escudo", "aceite-quemado": "sobrecarga", "campanilla": "listo", "golpe-recibido": "dano",
+    "oleada": "oleada", "fin": "fin", "jefe-alerta": "alerta", "jefe-azucar": "rayo", "jefe-sellazo": "aplasta", "titulo-golpe": "golpe"
+  },
+  "musica": { "musica-portada": "calma", "musica-partida": "combate", "musica-evento": "evento", "musica-jefe": "jefe" }
+}

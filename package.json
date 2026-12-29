@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
-    "unico": "npm run build && node unir.mjs",
+    "unico": "tsc --noEmit && vite build --mode unico --outDir dist-unico && node unir.mjs",
+    "comprobar": "node comprobar.mjs",
     "preview": "vite preview --host"
   },
   "dependencies": {

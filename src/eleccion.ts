@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { encajar, T } from './textos';
 import { ANCHO, esTactil, FUENTE, PERMANENTES, type TipoPermanente } from './config';
 
 const Y = [330, 470, 610], ALTO_CARTA = 120, ANCHO_CARTA = 470;
@@ -13,13 +14,13 @@ export class Eleccion {
   constructor(s: Phaser.Scene, private opciones: TipoPermanente[], niveles: Record<TipoPermanente, number>, private alElegir: (t: TipoPermanente) => void) {
     const texto = (x: number, y: number, t: string, tam: number, color: string) => {
       const o = s.add.text(x, y, t, { fontFamily: FUENTE, fontSize: `${tam}px`, color }).setOrigin(0.5).setDepth(34);
-      this.piezas.push(o);
+      this.piezas.push(encajar(o, tam, ANCHO_CARTA - 30));
       return o;
     };
     this.piezas.push(s.add.rectangle(270, 440, ANCHO, 560, 0x1d1420, 0.95).setDepth(32));
     for (const y of [160, 720]) this.piezas.push(s.add.rectangle(270, y, ANCHO, 4, 0xff7a1a).setDepth(32));
-    texto(270, 200, 'ELIGE UNA MEJORA', 20, '#ffe06a');
-    texto(270, 236, 'DURA TODA LA PARTIDA', 12, '#ffc58a');
+    texto(270, 200, T('eleccion.titulo'), 20, '#ffe06a');
+    texto(270, 236, T('eleccion.subtitulo'), 12, '#ffc58a');
     opciones.forEach((t, i) => {
       const p = PERMANENTES[t], color = '#' + p.color.toString(16).padStart(6, '0');
       const caja = s.add.rectangle(270, Y[i], ANCHO_CARTA, ALTO_CARTA, 0x231f2a).setDepth(33);
@@ -27,9 +28,9 @@ export class Eleccion {
       this.piezas.push(caja, s.add.rectangle(270 - ANCHO_CARTA / 2 + 10, Y[i], 10, ALTO_CARTA - 14, p.color).setDepth(34));
       texto(270, Y[i] - 24, p.nombre, 16, color);
       texto(270, Y[i] + 8, p.efecto, 12, '#ffffff');
-      if (p.max > 1) texto(270, Y[i] + 36, `NIVEL ${niveles[t] + 1} DE ${p.max}`, 10, '#a89cae');
+      if (p.max > 1) texto(270, Y[i] + 36, T('eleccion.nivel', { n: niveles[t] + 1, max: p.max }), 10, '#a89cae');
     });
-    texto(270, 697, esTactil() ? 'TOCA UNA' : 'W-S O FLECHAS, ELIGE CON G O ENTER', 11, '#a89cae');
+    texto(270, 697, T(esTactil() ? 'eleccion.ayuda.movil' : 'eleccion.ayuda.teclado'), 11, '#a89cae');
     this.pintar();
   }
 

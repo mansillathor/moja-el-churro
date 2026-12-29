@@ -1,17 +1,19 @@
+import { T } from './textos';
+
 // Logros: retos que se guardan solo en este navegador
 export const LOGROS = {
-  primero: { nombre: 'PRIMER MOJETE', reto: 'VENCE A UN JEFE' },
-  trio: { nombre: 'TRES DE TRES', reto: 'VENCE A 3 JEFES EN UNA PARTIDA' },
-  martillo: { nombre: 'A PURO CHURRO', reto: 'VENCE A UN JEFE SIN USAR CHOCOLATE' },
-  intacto: { nombre: 'INTOCABLE', reto: 'VENCE A UN JEFE SIN PERDER RACIONES' },
-  cadena: { nombre: 'CADENA', reto: 'LLEGA A UN COMBO DE 20' },
-  eterna: { nombre: 'CADENA ETERNA', reto: 'LLEGA A UN COMBO DE 60' },
-  rojo: { nombre: 'MANO DE CHURRERO', reto: 'MOJA A 100 CON EL ACEITE EN SU PUNTO' },
-  fria: { nombre: 'CABEZA FRIA', reto: 'OLEADA 6 SIN QUEMAR EL ACEITE' },
-  bombazo: { nombre: 'CHOCOLATAZO', reto: 'EMPAPA A 8 DE UNA SOLA VEZ' },
-  oscuras: { nombre: 'A OSCURAS', reto: 'UN APAGON SIN PERDER RACIONES' },
-  veterano: { nombre: 'VETERANO', reto: 'LLEGA A LA OLEADA 10' },
-  leyenda: { nombre: 'LEYENDA', reto: 'LLEGA A LA OLEADA 20' },
+  primero: { nombre: T('logro.primero.nombre'), reto: T('logro.primero.reto') },
+  trio: { nombre: T('logro.trio.nombre'), reto: T('logro.trio.reto') },
+  martillo: { nombre: T('logro.martillo.nombre'), reto: T('logro.martillo.reto') },
+  intacto: { nombre: T('logro.intacto.nombre'), reto: T('logro.intacto.reto') },
+  cadena: { nombre: T('logro.cadena.nombre'), reto: T('logro.cadena.reto') },
+  eterna: { nombre: T('logro.eterna.nombre'), reto: T('logro.eterna.reto') },
+  rojo: { nombre: T('logro.rojo.nombre'), reto: T('logro.rojo.reto') },
+  fria: { nombre: T('logro.fria.nombre'), reto: T('logro.fria.reto') },
+  bombazo: { nombre: T('logro.bombazo.nombre'), reto: T('logro.bombazo.reto') },
+  oscuras: { nombre: T('logro.oscuras.nombre'), reto: T('logro.oscuras.reto') },
+  veterano: { nombre: T('logro.veterano.nombre'), reto: T('logro.veterano.reto') },
+  leyenda: { nombre: T('logro.leyenda.nombre'), reto: T('logro.leyenda.reto') },
 } as const;
 export type Logro = keyof typeof LOGROS;
 export const TODOS = Object.keys(LOGROS) as Logro[];

@@ -1,8 +1,46 @@
-// Efectos sintetizados con Web Audio: sin archivos ni licencias de terceros.
+import nombres from './nombres.json';
+import { leerLista } from './textos';
+import volumenes from '../personalizar/volumenes.txt?raw';
+
+// Efectos sintetizados con Web Audio. Si en "personalizar/sonidos" hay un archivo con el
+// nombre del efecto (ver nombres.json), suena ese en su lugar.
 // El navegador no permite sonido hasta la primera pulsación del jugador.
 let ctx: AudioContext | null = null;
 let salida: GainNode | null = null;
 let mudo = false;
+
+const URLS: Record<string, string> = {};
+for (const [ruta, url] of Object.entries(import.meta.glob('../personalizar/sonidos/*.{mp3,wav,m4a,MP3,WAV,M4A}', { eager: true, query: '?url', import: 'default' })))
+  URLS[ruta.split('/').pop()!.replace(/\.\w+$/, '')] = url as string;
+const archivos: Record<string, AudioBuffer | 'cargando' | undefined> = {};
+const VOLUMEN = leerLista(volumenes);
+const volumen = (n: string) => { const v = Number.parseFloat((VOLUMEN[n] ?? '100').replace(',', '.')); return Number.isFinite(v) ? Math.min(300, Math.max(0, v)) / 100 : 1; };
+
+// Los archivos se descifran al activar el sonido; si uno falla, se queda el original
+function cargarArchivos(c: AudioContext) {
+  for (const [n, url] of Object.entries(URLS)) {
+    archivos[n] = 'cargando';
+    fetch(url).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b)).then(b => { archivos[n] = b; })
+      .catch(() => { archivos[n] = undefined; console.warn(`No se puede leer el sonido "${n}": suena el original`); });
+  }
+}
+
+// Un control de volumen por sonido. "destino" es el del efecto que está sonando ahora
+let destino: AudioNode | null = null;
+const controles = new Map<string, GainNode>();
+function control(n: string): AudioNode | null {
+  if (!ctx || !salida) return null;
+  let g = controles.get(n);
+  if (!g) { g = ctx.createGain(); g.gain.value = volumen(n); g.connect(salida); controles.set(n, g); }
+  return g;
+}
+function reproducir(b: AudioBuffer, n: string, bucle = false) {
+  const f = ctx!.createBufferSource(), d = control(n);
+  f.buffer = b; f.loop = bucle;
+  if (d) f.connect(d);
+  f.start();
+  return f;
+}
 
 export function activarAudio() {
   try {
@@ -11,6 +49,7 @@ export function activarAudio() {
       salida = ctx.createGain();
       salida.gain.value = mudo ? 0 : 0.35;
       salida.connect(ctx.destination);
+      cargarArchivos(ctx);
     }
     if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
   } catch { ctx = null; }
@@ -31,7 +70,7 @@ function tono(tipo: OscillatorType, de: number, a: number, dur: number, vol: num
   o.frequency.exponentialRampToValueAtTime(Math.max(20, a), t + dur);
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g).connect(salida);
+  o.connect(g).connect(destino ?? salida);
   o.start(t); o.stop(t + dur);
 }
 
@@ -48,7 +87,7 @@ function ruido(dur: number, vol: number, corte: number, o: { tipo?: BiquadFilter
   if (o.a) q.frequency.exponentialRampToValueAtTime(o.a, t + dur);
   g.gain.setValueAtTime(o.ataque ? 0.001 : vol, t);
   if (o.ataque) g.gain.exponentialRampToValueAtTime(vol, t + o.ataque);
-  f.connect(q).connect(g).connect(salida);
+  f.connect(q).connect(g).connect(destino ?? salida);
   f.start(t);
 }
 
@@ -108,6 +147,37 @@ export const sfx = {
   fin: () => [392, 370, 349, 330].forEach((f, i) => tono('sawtooth', f, f * (i === 3 ? 0.72 : 0.97), i === 3 ? 0.9 : 0.26, 0.2, i * 0.28)),
 };
 
+// Cada efecto pasa por su volumen y, si hay archivo propio, suena el archivo
+const ultimo: Record<string, number> = {};
+for (const [archivo, clave] of Object.entries(nombres.sonidos) as [string, keyof typeof sfx][]) {
+  const original = sfx[clave] as (x: number) => void;
+  (sfx as Record<string, (x: number) => void>)[clave] = x => {
+    if (!ctx || ctx.state !== 'running') return;
+    const b = archivos[archivo];
+    if (b instanceof AudioBuffer) {
+      // Repetido casi a la vez suena como uno solo, para que no sature
+      if (Math.abs(ctx.currentTime - (ultimo[archivo] ?? -1)) < 0.04) return;
+      ultimo[archivo] = ctx.currentTime;
+      reproducir(b, archivo);
+      return;
+    }
+    destino = control(archivo);
+    try { original(x); } finally { destino = null; }
+  };
+}
+
+// Música desde un archivo. "poner" devuelve false si ese momento usa la original
+let cancion: { n: string; f: AudioBufferSourceNode } | null = null;
+export const musicaArchivo = {
+  poner(modo: string): boolean {
+    const n = Object.entries(nombres.musica).find(([, m]) => m === modo)?.[0] ?? '', b = archivos[n];
+    if (cancion && cancion.n !== n) this.quitar();
+    if (b instanceof AudioBuffer && !cancion) cancion = { n, f: reproducir(b, 'musica', true) };
+    return b !== undefined;
+  },
+  quitar() { cancion?.f.stop(); cancion = null; },
+};
+
 // Nota programada en un instante exacto, para la música
 let soplo: AudioBuffer | null = null;
 export function nota(tipo: OscillatorType | 'kick' | 'caja' | 'plato', f: number, dur: number, vol: number, t: number, corte = 0) {
@@ -115,7 +185,7 @@ export function nota(tipo: OscillatorType | 'kick' | 'caja' | 'plato', f: number
   const g = ctx.createGain();
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  g.connect(salida);
+  g.connect(control('musica') ?? salida);
   if (tipo === 'caja' || tipo === 'plato') {
     if (!soplo) {
       soplo = ctx.createBuffer(1, ctx.sampleRate / 4, ctx.sampleRate);

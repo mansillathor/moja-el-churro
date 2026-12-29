@@ -1,4 +1,5 @@
 // Reto diario: la fecha decide la partida, así que es igual para todos sin necesidad de servidor
+import { T } from './textos';
 import { Azar } from './azar';
 import type { TipoPermanente } from './config';
 
@@ -13,11 +14,11 @@ export interface Regla {
 }
 
 export const REGLAS: Regla[] = [
-  { nombre: 'DOBLE O NADA', efecto: '2 RACIONES Y PUNTOS DOBLES', vidas: 2, puntos: 2 },
-  { nombre: 'SIN CHOCOLATE', efecto: 'PERO CAEN MAS MEJORAS', bombas: 0, mejoras: 2 },
-  { nombre: 'CHOCOLATADA', efecto: 'EMPIEZAS CON 3 JARRAS', niveles: { bomba: 1 } },
-  { nombre: 'FUEGO FUERTE', efecto: 'EL ACEITE SE CALIENTA ANTES', calor: 1.25, niveles: { rojo: 2 } },
-  { nombre: 'PIES LIGEROS', efecto: 'EL CHURRERO CORRE MAS', velocidad: 1.3 },
+  { nombre: T('regla.1.nombre'), efecto: T('regla.1.efecto'), vidas: 2, puntos: 2 },
+  { nombre: T('regla.2.nombre'), efecto: T('regla.2.efecto'), bombas: 0, mejoras: 2 },
+  { nombre: T('regla.3.nombre'), efecto: T('regla.3.efecto'), niveles: { bomba: 1 } },
+  { nombre: T('regla.4.nombre'), efecto: T('regla.4.efecto'), calor: 1.25, niveles: { rojo: 2 } },
+  { nombre: T('regla.5.nombre'), efecto: T('regla.5.efecto'), velocidad: 1.3 },
 ];
 
 const CLAVE = 'churro.diario';
@@ -71,7 +72,7 @@ export function anotarReto(fecha: string, puntos: number, oleada: number): boole
 
 /** Abre el menú de compartir del móvil o copia el texto. Llamar al levantar el dedo */
 export async function compartir(fecha: string, puntos: number, oleada: number, combo: number): Promise<'compartido' | 'copiado' | 'error'> {
-  const text = `Moja el churro, reto del ${diaMes(fecha)}: ${puntos} puntos, oleada ${oleada}, combo ${combo}. ¿Lo superas?`;
+  const text = T('compartir.mensaje', { juego: T('juego.nombre'), fecha: diaMes(fecha), puntos, oleada, combo });
   const url = location.origin + location.pathname;
   if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
     try { await navigator.share({ text, url }); return 'compartido'; } catch (e) {

@@ -1,4 +1,4 @@
-import { nota } from './audio';
+import { musicaArchivo, nota } from './audio';
 
 // Música original de verbena, generada al vuelo: bajo y acorde a contratiempo
 // ("chun-ta"), melodía de charanga y palmas. Cada modo tiene su propia tonada.
@@ -79,10 +79,10 @@ export const musica = {
     siguiente = 0;
     reloj = window.setInterval(() => {
       const ahora = nota.ahora();
-      if (ahora === null) return;
+      if (ahora === null || musicaArchivo.poner(modo)) return;
       if (siguiente < ahora) siguiente = ahora + 0.05;
       while (siguiente < ahora + 0.2) { tocar(paso++, siguiente); siguiente += 15 / tempo; }
     }, 60);
   },
-  parar() { window.clearInterval(reloj); reloj = undefined; paso = 0; },
+  parar() { window.clearInterval(reloj); reloj = undefined; paso = 0; musicaArchivo.quitar(); },
 };

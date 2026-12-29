@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import '@fontsource/press-start-2p/latin-400.css';
 import { ALTO, ANCHO, FUENTE } from './config';
+import { cargarImagenes, ponerImagenes } from './imagenes';
+import { T } from './textos';
 import { crearTexturas } from './textures';
 import { IntroScene } from './scenes/IntroScene';
 import { GameScene } from './scenes/GameScene';
@@ -8,16 +10,19 @@ import { LogrosScene } from './scenes/LogrosScene';
 import { RecordScene } from './scenes/RecordScene';
 import { RetoScene } from './scenes/RetoScene';
 
-// Genera todos los gráficos por código y pasa a la intro
+// Genera los gráficos por código, pone encima los de "personalizar" y pasa a la intro
 class BootScene extends Phaser.Scene {
   constructor() { super('Boot'); }
   create() {
     crearTexturas(this);
+    ponerImagenes(this);
     this.scene.start('Intro');
   }
 }
 
 async function arrancar() {
+  document.title = T('juego.nombre');
+  await cargarImagenes();
   // Si la fuente no carga, el juego arranca igual con la de reserva
   try { await document.fonts.load(`16px ${FUENTE}`, 'A9'); } catch { /* fuente de reserva */ }
 

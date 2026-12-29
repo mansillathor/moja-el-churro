@@ -231,6 +231,13 @@ function palabra(s: Phaser.Scene, clave: string, texto: string, p: number, tonos
   });
 }
 
+// Ración de 8x10: churros en su cucurucho. Dos fotogramas para que se mueva un poco. 1 y 2 = churro, 3 = papel
+const LLAMA = [
+  ['.21..21.', '.21.221.', '.21.2121', '22122121', '33333333', '31333313', '.333333.', '.331133.', '..3333..', '...33...'],
+  ['.....21.', '.21.221.', '.21.2121', '22122121', '33333333', '31333313', '.333333.', '.331133.', '..3333..', '...33...'],
+];
+const RESCOLDO = ['........', '........', '........', '........', '22222222', '23333332', '.233332.', '.233332.', '..2332..', '...22...'];
+
 export function crearTexturas(s: Phaser.Scene) {
   enemigo(s, 'brote', BROTE, {}, true);
   enemigo(s, 'aguja', AGUJA);
@@ -249,6 +256,10 @@ export function crearTexturas(s: Phaser.Scene) {
   piezas('martillo', 10, 14, MARTILLO);
   piezas('lingote', 9, 2, [[0, 0, 9, 2, C.ama], [2, 0, 5, 1, '#fff3b0']]);
   piezas('jarra', 13, 14, JARRA);
+  const racion = (clave: string, filas: string[], cols: string[]) => piezas(clave, 8, 10, filas.flatMap((f, y) =>
+    [...f].flatMap((v, x): Rect[] => (v === '.' ? [] : [[x, y, 1, 1, cols[Number(v) - 1]]]))));
+  LLAMA.forEach((f, i) => racion(`racion_${i + 1}`, f, ['#ffe0a0', '#d98a34', '#e8453a']));
+  racion('racion_vacia', RESCOLDO, ['#3a3340', '#5a5262', '#3a3340']);
 
   // Las claves son las internas de cada tipo de jefe (ver boss.ts)
   for (const [clave, dibuja] of [['matriz', cafetera], ['geoda', azucarero], ['prensa', inspector]] as const) {

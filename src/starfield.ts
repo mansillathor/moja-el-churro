@@ -13,6 +13,7 @@ export class Estrellas {
   private puntos: { o: Phaser.GameObjects.Rectangle; vel: number; tam: number }[] = [];
 
   constructor(s: Phaser.Scene) {
+    if (s.textures.exists('fondo')) s.add.image(0, 0, 'fondo').setOrigin(0).setDepth(-20); // opcional, ver imagenes.ts
     for (const c of CAPAS) {
       for (let i = 0; i < c.n; i++) {
         const o = s.add.rectangle(Math.random() * ANCHO, Math.random() * ALTO, c.tam, c.tam, c.col).setDepth(-10);

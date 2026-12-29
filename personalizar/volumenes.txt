@@ -1,0 +1,22 @@
+# VOLUMEN DE CADA SONIDO
+# 100 = normal, 50 = la mitad, 200 = el doble, 0 = callado. Máximo 300.
+# Vale tanto para los sonidos originales como para los tuyos.
+
+musica = 100
+freir = 100
+mojar = 100
+chapoteo = 100
+loza = 100
+chocolatazo-carga = 100
+chocolatazo = 100
+mejora = 100
+escudo = 100
+aceite-quemado = 100
+campanilla = 100
+golpe-recibido = 100
+oleada = 100
+fin = 100
+jefe-alerta = 100
+jefe-azucar = 100
+jefe-sellazo = 100
+titulo-golpe = 100

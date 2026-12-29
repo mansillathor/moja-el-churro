@@ -4,6 +4,7 @@ import { Estrellas } from '../starfield';
 import { activarAudio, sfx } from '../audio';
 import { TIPOS_JEFE, type TipoJefe } from '../boss';
 import { musica } from '../music';
+import { encajar, T } from '../textos';
 import { Boton } from '../boton';
 import { Brasa } from '../brasa';
 import { TODOS, totalLogros } from '../logros';
@@ -45,7 +46,9 @@ export class IntroScene extends Phaser.Scene {
       scale: { start: 1.6, end: 0 }, tint: [0xffe06a, 0xff7a1a, 0xffffff], emitting: false,
     }).setDepth(20);
 
-    ENTRADAS.forEach((e, i) => {
+    // Con un "titulo.png" propio entra una sola pieza, en lugar de las letras
+    const entero = this.textures.exists('titulo');
+    if (!entero) ENTRADAS.forEach((e, i) => {
       const l = this.add.image(e.x, e.y, 'letra_' + e.k).setAngle(e.giro).setScale(2.4).setDepth(5);
       this.finales.push(() => l.setPosition(e.fx, e.fy).setAngle(0).setScale(1));
       this.tweens.add({
@@ -57,7 +60,7 @@ export class IntroScene extends Phaser.Scene {
 
     // CHURRO cae el último, desde "la cámara", con el golpe más fuerte
     const halo = this.add.image(270, 362, 'brillo').setTint(0xff5a10).setScale(3.6).setAlpha(0).setBlendMode('ADD').setDepth(3);
-    const churro = this.add.image(270, 380, 'letra_CHURRO').setScale(5).setAlpha(0).setDepth(6);
+    const churro = this.add.image(270, entero ? 300 : 380, entero ? 'titulo' : 'letra_CHURRO').setScale(5).setAlpha(0).setDepth(6);
     const rematar = () => {
       this.choque(270, 362, 50, 0.014);
       if (!REDUCIR_MOVIMIENTO) this.cameras.main.flash(180, 255, 190, 110);
@@ -111,13 +114,13 @@ export class IntroScene extends Phaser.Scene {
     if (this.lista) return;
     this.lista = true;
     const texto = (y: number, t: string, tam: number, color: string) =>
-      this.add.text(270, y, t, { fontFamily: FUENTE, fontSize: `${tam}px`, color, align: 'center', lineSpacing: tam < 14 ? 5 : 10 }).setOrigin(0.5).setDepth(8);
+      encajar(this.add.text(270, y, t, { fontFamily: FUENTE, fontSize: `${tam}px`, color, align: 'center', lineSpacing: tam < 14 ? 5 : 10 }).setOrigin(0.5).setDepth(8), tam, 510);
 
-    texto(500, 'QUE NO QUEDE TAZA SIN MOJAR', 16, '#ffc58a');
+    texto(500, T('portada.lema'), 16, '#ffc58a');
     const m = tabla()[0];
-    if (m) texto(36, `RECORD: ${m.nombre} ${String(m.puntos).padStart(6, '0')}`, 14, '#ffe06a');
-    this.btnLogros = new Boton(this, 152, 88, 212, 40, `LOGROS ${totalLogros()}/${TODOS.length}`, 13, 8);
-    this.btnReto = new Boton(this, 388, 88, 212, 40, 'RETO DIARIO', 13, 8);
+    if (m) texto(36, T('portada.record', { nombre: m.nombre, puntos: String(m.puntos).padStart(6, '0') }), 14, '#ffe06a');
+    this.btnLogros = new Boton(this, 152, 88, 212, 40, T('boton.logros', { n: totalLogros(), total: TODOS.length }), 13, 8);
+    this.btnReto = new Boton(this, 388, 88, 212, 40, T('boton.reto'), 13, 8);
 
     // Estampa: el churrero en su mostrador y el desayuno que se le viene encima
     this.add.image(270, ALTO, 'fundicion').setOrigin(0.5, 1).setDepth(2);
@@ -130,9 +133,9 @@ export class IntroScene extends Phaser.Scene {
     });
 
     const tactil = esTactil();
-    const p = texto(575, tactil ? 'TOCA PARA\nEMPEZAR' : 'PULSA ENTER\nPARA EMPEZAR', 16, '#ffffff');
+    const p = texto(575, T(tactil ? 'portada.empezar.movil' : 'portada.empezar.teclado'), 16, '#ffffff');
     this.tweens.add({ targets: p, alpha: 0.15, yoyo: true, repeat: -1, duration: 650, ease: 'Stepped' });
-    texto(908, tactil ? 'DEDO ABAJO: SOLO MOVER\nDEDO ARRIBA: MOVER Y FREIR\nCHOCOLATAZO: TOCA LA JARRA' : 'MOVER: FLECHAS O A-D\nFREIR: ESPACIO O G\nCHOCOLATAZO: B O H\nP: PAUSA  M: SONIDO  L: LOGROS\nR: RETO DIARIO  1, 2, 3: PROBAR JEFES', 12, '#ffe9c8')
+    texto(908, T(tactil ? 'portada.ayuda.movil' : 'portada.ayuda.teclado'), 12, '#ffe9c8')
       .setBackgroundColor('#231f2a').setPadding(10, 6, 10, 6);
   }
 

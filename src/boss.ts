@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { T } from './textos';
 import { ANCHO, JEFE, SUELO_Y } from './config';
 
 export interface Disparo { x: number; y: number; vx: number; vy: number }
@@ -70,8 +71,8 @@ export abstract class Jefe {
 
 /** La Cafetera: manómetros que se abren para atacar. A media vida se enfurece. */
 class Matriz extends Jefe {
-  readonly nombre = 'LA CAFETERA';
-  readonly consejo = 'ATACA CUANDO ABRA LOS OJOS';
+  readonly nombre = T('jefe.cafetera.nombre');
+  readonly consejo = T('jefe.cafetera.consejo');
   readonly mw = 78; readonly mh = 56;
   private fase = JEFE.tCerrado + 1; private ataque = 0; private quedan = 0; private ritmo = 0; private giro = 0;
 
@@ -115,8 +116,8 @@ class Matriz extends Jefe {
 /** El Azucarero: cuatro sobres giran y paran los churros; suelta chorros de azúcar en columna. */
 const RAYO = { aviso: 1.15, dura: 0.4, ancho: 18 };
 class Geoda extends Jefe {
-  readonly nombre = 'EL AZUCARERO';
-  readonly consejo = 'ROMPE LOS SOBRES\nHUYE DE LOS CHORROS DE AZUCAR';
+  readonly nombre = T('jefe.azucarero.nombre');
+  readonly consejo = T('jefe.azucarero.consejo');
   readonly mw = 58; readonly mh = 58;
   private esquirlas: { o: Phaser.GameObjects.Image; vida: number; vuelve: number; destello: number }[];
   private rayos: { x: number; t: number }[] = [];
@@ -227,8 +228,8 @@ class Geoda extends Jefe {
 
 /** El Inspector: te busca, avisa y cae con su sello. Al subir va sofocado y es cuando duele. */
 class Prensa extends Jefe {
-  readonly nombre = 'EL INSPECTOR';
-  readonly consejo = 'ESQUIVA EL SELLO\nATACA MIENTRAS SUBE';
+  readonly nombre = T('jefe.inspector.nombre');
+  readonly consejo = T('jefe.inspector.consejo');
   readonly mw = 70; readonly mh = 62;
   estado: 'busca' | 'avisa' | 'cae' | 'clavada' | 'sube' = 'busca';
   private reloj = 2; private xObjetivo = 270; private goteo = 1.2; private seguidos = 0;
