@@ -9,7 +9,7 @@ Requisito: Node.js 22 o superior.
 
 - `src/config.ts`: valores de velocidad, calor, vidas y dificultad
 - `src/controls.ts`: teclado, táctil (franja inferior: solo mover) y botón de martillazo
-- `src/brasa.ts`: personaje, yunque y animación del martillo
+- `src/brasa.ts`: churrero, perol y animación de la espumadera
 - `src/boss.ts`: los tres jefes: ataques y fases
 - `src/diario.ts`: reto diario (la fecha decide la partida; no usa servidor)
 - `src/azar.ts`: azar con semilla, para poder repetir una partida

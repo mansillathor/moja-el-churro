@@ -20,7 +20,7 @@ export class LogrosScene extends Phaser.Scene {
       this.add.rectangle(270, y + 24, 500, 52, si ? 0x5a2410 : 0x231f2a, 0.9).setStrokeStyle(2, si ? 0xff7a1a : 0x3a3340).setDepth(4);
       texto(34, y + 7, LOGROS[l].nombre, 14, si ? '#ffe06a' : '#8a8090');
       texto(34, y + 29, LOGROS[l].reto, 12, si ? '#ffffff' : '#a89cae');
-      if (si) this.add.image(490, y + 24, 'martillo').setAngle(20).setDepth(5);
+      if (si) this.add.image(490, y + 24, 'jarra').setDepth(5);
     });
     const volver = new Boton(this, 270, 890, 340, 60, 'VOLVER', 16, 4);
     const salir = () => { sfx.rebote(); this.scene.start('Intro', { directo: true }); };

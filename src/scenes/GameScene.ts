@@ -24,12 +24,12 @@ interface Bala { o: Phaser.GameObjects.Image; vx: number; vy: number }
 interface Chispa extends Bala { roja: boolean; perfora: boolean; tocados: Set<object> }
 interface Capsula { o: Phaser.GameObjects.Image; tipo: TipoMejora }
 
-// Llama de 8x10: dos fotogramas para que titile. 3 = borde, 2 = medio, 1 = núcleo
+// Ración de 8x10: churros en su cucurucho. Dos fotogramas para que se mueva un poco. 1 y 2 = churro, 3 = papel
 const LLAMA = [
-  ['...3....', '...33...', '..333...', '..3233.3', '.3322333', '.3222233', '33211223', '33211123', '.3321133', '..33333.'],
-  ['....3...', '...33...', '...333..', '3.3323..', '3332233.', '3322223.', '32211233', '32111233', '3311233.', '.33333..'],
+  ['.21..21.', '.21.221.', '.21.2121', '22122121', '33333333', '31333313', '.333333.', '.331133.', '..3333..', '...33...'],
+  ['.....21.', '.21.221.', '.21.2121', '22122121', '33333333', '31333313', '.333333.', '.331133.', '..3333..', '...33...'],
 ];
-const RESCOLDO = ['........', '........', '........', '........', '........', '...2....', '..22....', '.222.22.', '33333333', '.333333.'];
+const RESCOLDO = ['........', '........', '........', '........', '22222222', '23333332', '.233332.', '.233332.', '..2332..', '...22...'];
 const pistasVistas = new Set<number | string>();
 let ultimoPrimero: TipoJefe | null = null;
 const TEMPORALES = ['abanico', 'fuelle', 'perfora'] as const;
@@ -135,7 +135,7 @@ export class GameScene extends Phaser.Scene {
     }).setDepth(8);
     this.restos = this.add.particles(0, 0, 'px', {
       speed: { min: 60, max: 300 }, lifespan: { min: 250, max: 650 }, gravityY: 320, scale: { start: 2.2, end: 0 },
-      tint: [0x7cc42a, 0xd8ff6a, 0xa855f0, 0xecc9ff], emitting: false,
+      tint: [0x6b3416, 0xa85a28, 0xfff6e6, 0xffd890], emitting: false,
     }).setDepth(7);
     this.vapor = this.add.particles(0, 0, 'px', {
       speedY: { min: -170, max: -70 }, speedX: { min: -60, max: 60 }, lifespan: 700,
@@ -408,7 +408,7 @@ export class GameScene extends Phaser.Scene {
     this.polvo.explode(60, x, y);
     // Ondas de choque que barren la pantalla
     for (let i = 0; i < 3; i++) {
-      const onda = this.add.circle(x, y, 40).setStrokeStyle(12 - i * 3, [0xffffff, 0xffb030, 0xff5a10][i], 1).setDepth(9);
+      const onda = this.add.circle(x, y, 40).setStrokeStyle(12 - i * 3, [0xffe8c8, 0xa85a28, 0x6b3416][i], 1).setDepth(9);
       this.tweens.add({ targets: onda, radius: 960, alpha: 0, delay: i * 80, duration: 650, ease: 'Cubic.easeOut', onComplete: () => onda.destroy() });
     }
     for (const s of this.esporas) { this.polvo.explode(3, s.o.x, s.o.y); s.o.destroy(); }
@@ -537,9 +537,9 @@ export class GameScene extends Phaser.Scene {
     this.ponerMusica();
     if (this.evento === 'lluvia') {
       this.lluvia = LLUVIA.dura; this.gota = 1.6; this.gotas = 0;
-      this.mensaje('LLUVIA\nDE ESCORIA', 1600);
+      this.mensaje('LLUVIA\nDE TERRONES', 1600);
     } else if (this.evento === 'apagon') this.mensaje('APAGON', 1600);
-    else if (this.evento === 'enjambre') this.mensaje('ENJAMBRE', 1600);
+    else if (this.evento === 'enjambre') this.mensaje('NUBE DE MOSCAS', 1600);
     else if (this.oleada === 1 && this.diario) this.mensaje(`RETO DIARIO\n\n${this.regla.nombre}`, 1800);
     else if (this.oleada % JEFE.cada === 1) this.mensaje(`OLEADA ${this.oleada}\n\n${this.cambiarSector()}`, 1800);
     else this.mensaje(`OLEADA ${this.oleada}`);
@@ -551,12 +551,12 @@ export class GameScene extends Phaser.Scene {
   private ensenar() {
     const tactil = esTactil();
     const pistas: Record<number, string> = {
-      1: `${tactil ? 'DEDO ARRIBA: MOVER Y FORJAR\nDEDO ABAJO: SOLO MOVER' : 'ESPACIO PARA FORJAR'}\nSI SE APAGAN LOS FUEGOS, PIERDES`,
-      2: `BOMBA: ${tactil ? 'TOCA EL MARTILLO' : 'TECLA B'}\nGOLPEA Y PARALIZA A TODOS`,
-      3: 'ESQUIVA LAS ROCAS\nLAS DORADAS DAN MEJORAS',
-      4: 'LA COSTRA SE ROMPE AL ROJO\nSI LLENAS EL CALOR, TE BLOQUEAS',
-      6: 'LAS VAINAS SUELTAN LARVAS',
-      8: 'TUS CHISPAS DAN LUZ',
+      1: `${tactil ? 'DEDO ARRIBA: MOVER Y FREIR\nDEDO ABAJO: SOLO MOVER' : 'ESPACIO PARA FREIR'}\nSIN RACIONES, SE CIERRA`,
+      2: `CHOCOLATAZO: ${tactil ? 'TOCA LA JARRA' : 'TECLA B'}\nEMPAPA Y PARALIZA A TODOS`,
+      3: 'ESQUIVA LOS TERRONES\nLOS DORADOS DAN MEJORAS',
+      4: 'PAN DURO: ACEITE EN SU PUNTO\nSI TE PASAS, SE QUEMA',
+      6: 'LOS BOTES DE AZUCAR SUELTAN MOSCAS',
+      8: 'TUS CHURROS DAN LUZ',
     };
     // En el reto, los eventos y las bombas pueden no coincidir con la explicación
     if ((this.oleada === 2 && !this.maxBombas) || (this.oleada === 3 && this.evento !== 'lluvia') || (this.oleada === 8 && this.evento !== 'apagon')) return;
@@ -689,8 +689,8 @@ export class GameScene extends Phaser.Scene {
       for (let k = 1; k < u.length; k++) {
         const a = u[k - 1].o, b = u[k].o;
         if (u[k].i - u[k - 1].i > 1) continue; // hilo roto si falta un miembro
-        this.micelio.lineStyle(6, 0x3f7a1c, 0.35).lineBetween(a.x, a.y, b.x, b.y);
-        this.micelio.lineStyle(2, 0xd8ff6a, 0.55).lineBetween(a.x, a.y, b.x, b.y);
+        this.micelio.lineStyle(6, 0x6b3416, 0.6).lineBetween(a.x, a.y, b.x, b.y);
+        this.micelio.lineStyle(2, 0xd08a50, 0.8).lineBetween(a.x, a.y, b.x, b.y);
       }
     }
   }
@@ -723,7 +723,7 @@ export class GameScene extends Phaser.Scene {
       });
     }
     this.flotante(x, y, `+${pts}`, '#ffe06a', 24, 1500);
-    this.mensaje(`JEFE DESTRUIDO\n\n+1 FUEGO${this.maxBombas ? '  +1 BOMBA' : ''}`, 2000);
+    this.mensaje(`JEFE EMPAPADO\n\n+1 RACION${this.maxBombas ? '  +1 JARRA' : ''}`, 2000);
     this.soltarMejora(x, y);
     this.espera = 3;
   }
@@ -849,7 +849,7 @@ export class GameScene extends Phaser.Scene {
     this.add.rectangle(270, 236, ANCHO, 4, 0xff7a1a).setDepth(39);
     this.add.rectangle(270, 564, ANCHO, 4, 0xff7a1a).setDepth(39);
     this.aviso.setPosition(270, 400).setAlpha(1).setScale(1).setFontSize(20)
-      .setText(`${this.diario ? `RETO DEL ${diaMes(this.diario)}` : 'LA FORJA SE APAGA'}\n\n${this.puntos} PUNTOS\nCOMBO MAXIMO: ${this.comboMax}\n${this.diario ? (recordReto ? '¡TU MEJOR DE HOY!' : `MEJOR DE HOY: ${mejorDe(this.diario)}`) : this.puesto === 0 ? '¡NUEVA MARCA!' : entra ? `PUESTO ${this.puesto + 1}` : `MEJOR: ${mejor()}`}\n\nENTER O TOCA\n${entra ? 'PARA TU NOMBRE' : 'PARA REPETIR'}`);
+      .setText(`${this.diario ? `RETO DEL ${diaMes(this.diario)}` : 'SE ACABO LA MASA'}\n\n${this.puntos} PUNTOS\nCOMBO MAXIMO: ${this.comboMax}\n${this.diario ? (recordReto ? '¡TU MEJOR DE HOY!' : `MEJOR DE HOY: ${mejorDe(this.diario)}`) : this.puesto === 0 ? '¡NUEVA MARCA!' : entra ? `PUESTO ${this.puesto + 1}` : `MEJOR: ${mejor()}`}\n\nENTER O TOCA\n${entra ? 'PARA TU NOMBRE' : 'PARA REPETIR'}`);
     this.btnMenu.ver(false);
     this.btnSalir.ver(!entra);
     if (this.diario) this.btnCompartir = new Boton(this, 270, 700, 340, 60, 'COMPARTIR', 16, 41);
@@ -866,13 +866,13 @@ export class GameScene extends Phaser.Scene {
     this.txtOleada = texto(ANCHO - 18, 18, '', 16, '#ffc58a').setOrigin(1, 0);
     this.txtJefe = texto(270, 52, 'LA MATRIZ', 13, '#ff9ac8').setOrigin(0.5, 0);
     this.barra = this.add.graphics().setDepth(29);
-    this.txtCalor = texto(270, 864, 'CALOR', 12, '#ffe9c8').setOrigin(0.5, 0);
+    this.txtCalor = texto(270, 864, 'ACEITE', 12, '#ffe9c8').setOrigin(0.5, 0);
     this.halo = this.add.image(270, 918, 'brillo').setTint(0xff8a2a).setScale(2.2, 1).setBlendMode('ADD').setDepth(28).setVisible(false);
     this.pista = texto(270, 640, '', 14, '#ffe9c8').setOrigin(0.5).setBackgroundColor('#1d1420').setPadding(12, 10, 12, 10).setVisible(false);
     this.txtLogro = texto(270, 172, '', 14, '#ffe06a').setOrigin(0.5).setBackgroundColor('#5a2410').setPadding(12, 10, 12, 10).setDepth(42).setVisible(false);
     this.bombasHud = Array.from({ length: MARTILLAZO.cantidad + PERMANENTES.bomba.max }, () =>
-      this.add.image(0, 64, 'martillo').setAngle(20).setScale(2 / 3).setDepth(30));
-    this.botonBomba = this.add.image(BOTON.x, BOTON.y, 'martillo').setAngle(20).setDepth(30);
+      this.add.image(0, 64, 'jarra').setScale(2 / 3).setDepth(30));
+    this.botonBomba = this.add.image(BOTON.x, BOTON.y, 'jarra').setDepth(30);
     this.iconos = {
       abanico: this.add.image(0, 0, 'm_abanico'), fuelle: this.add.image(0, 0, 'm_fuelle'), perfora: this.add.image(0, 0, 'm_perfora'),
     };
@@ -909,7 +909,7 @@ export class GameScene extends Phaser.Scene {
     g.fillStyle(0x0b0710);
     for (let i = 1; i < 43; i++) g.fillRect(x + i * 12 - 1, y, 2, h); // tramos, como un termómetro
     g.fillStyle(0xffffff).fillRect(x + w * this.umbralRojo, y - 4, 3, h + 8); // umbral de puntos dobles
-    this.txtCalor.setText(this.bloqueo > 0 ? '¡BLOQUEADO!' : caliente ? 'AL ROJO x2' : 'CALOR');
+    this.txtCalor.setText(this.bloqueo > 0 ? '¡ACEITE QUEMADO!' : caliente ? 'EN SU PUNTO x2' : 'ACEITE');
 
     // Botón para lanzar la bomba; las que quedan se ven arriba
     g.fillStyle(0x0b0710).fillRect(BOTON.x - 44, BOTON.y - 32, 88, 64);
@@ -920,12 +920,12 @@ export class GameScene extends Phaser.Scene {
 
     for (let i = 0; i < this.maxVidas; i++) {
       const vx = 18 + i * 30;
-      // Cada vida es un fuego de la forja; al perderla queda solo el rescoldo
+      // Cada vida es una ración; al perderla queda el cucurucho vacío
       const viva = i < this.vidas;
       const dibujo = viva ? LLAMA[Math.floor(this.time.now / 170 + i) % 2] : RESCOLDO;
       dibujo.forEach((f, fy) => [...f].forEach((v, fx) => {
         if (v === '.') return;
-        g.fillStyle(viva ? [0xfff3b0, 0xffb030, 0xff4a12][Number(v) - 1] : v === '2' ? 0x5a5262 : 0x3a3340).fillRect(vx + fx * 3, 48 + fy * 3, 3, 3);
+        g.fillStyle(viva ? [0xffe0a0, 0xd98a34, 0xe8453a][Number(v) - 1] : v === '2' ? 0x5a5262 : 0x3a3340).fillRect(vx + fx * 3, 48 + fy * 3, 3, 3);
       }));
     }
 

@@ -13,11 +13,11 @@ export interface Regla {
 }
 
 export const REGLAS: Regla[] = [
-  { nombre: 'DOBLE O NADA', efecto: '2 FUEGOS Y PUNTOS DOBLES', vidas: 2, puntos: 2 },
-  { nombre: 'SIN BOMBAS', efecto: 'PERO CAEN MAS MEJORAS', bombas: 0, mejoras: 2 },
-  { nombre: 'ARSENAL', efecto: 'EMPIEZAS CON 3 BOMBAS', niveles: { bomba: 1 } },
-  { nombre: 'FORJA VIVA', efecto: 'LA FORJA SE CALIENTA ANTES', calor: 1.25, niveles: { rojo: 2 } },
-  { nombre: 'PIES LIGEROS', efecto: 'BRASA CORRE MAS', velocidad: 1.3 },
+  { nombre: 'DOBLE O NADA', efecto: '2 RACIONES Y PUNTOS DOBLES', vidas: 2, puntos: 2 },
+  { nombre: 'SIN CHOCOLATE', efecto: 'PERO CAEN MAS MEJORAS', bombas: 0, mejoras: 2 },
+  { nombre: 'CHOCOLATADA', efecto: 'EMPIEZAS CON 3 JARRAS', niveles: { bomba: 1 } },
+  { nombre: 'FUEGO FUERTE', efecto: 'EL ACEITE SE CALIENTA ANTES', calor: 1.25, niveles: { rojo: 2 } },
+  { nombre: 'PIES LIGEROS', efecto: 'EL CHURRERO CORRE MAS', velocidad: 1.3 },
 ];
 
 const CLAVE = 'churro.diario';

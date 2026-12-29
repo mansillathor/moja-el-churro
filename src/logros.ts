@@ -1,15 +1,15 @@
 // Logros: retos que se guardan solo en este navegador
 export const LOGROS = {
-  primero: { nombre: 'PRIMER TEMPLE', reto: 'VENCE A UN JEFE' },
+  primero: { nombre: 'PRIMER MOJETE', reto: 'VENCE A UN JEFE' },
   trio: { nombre: 'TRES DE TRES', reto: 'VENCE A 3 JEFES EN UNA PARTIDA' },
-  martillo: { nombre: 'A PURO MARTILLO', reto: 'VENCE A UN JEFE SIN USAR BOMBAS' },
-  intacto: { nombre: 'INTOCABLE', reto: 'VENCE A UN JEFE SIN PERDER FUEGOS' },
+  martillo: { nombre: 'A PURO CHURRO', reto: 'VENCE A UN JEFE SIN USAR CHOCOLATE' },
+  intacto: { nombre: 'INTOCABLE', reto: 'VENCE A UN JEFE SIN PERDER RACIONES' },
   cadena: { nombre: 'CADENA', reto: 'LLEGA A UN COMBO DE 20' },
   eterna: { nombre: 'CADENA ETERNA', reto: 'LLEGA A UN COMBO DE 60' },
-  rojo: { nombre: 'MANO DE HIERRO', reto: '100 BAJAS AL ROJO EN UNA PARTIDA' },
-  fria: { nombre: 'CABEZA FRIA', reto: 'OLEADA 6 SIN BLOQUEAR LA FORJA' },
-  bombazo: { nombre: 'BOMBAZO', reto: 'DESTRUYE 8 ENEMIGOS CON UNA BOMBA' },
-  oscuras: { nombre: 'A OSCURAS', reto: 'SUPERA UN APAGON SIN PERDER FUEGOS' },
+  rojo: { nombre: 'MANO DE CHURRERO', reto: 'MOJA A 100 CON EL ACEITE EN SU PUNTO' },
+  fria: { nombre: 'CABEZA FRIA', reto: 'OLEADA 6 SIN QUEMAR EL ACEITE' },
+  bombazo: { nombre: 'CHOCOLATAZO', reto: 'EMPAPA A 8 DE UNA SOLA VEZ' },
+  oscuras: { nombre: 'A OSCURAS', reto: 'UN APAGON SIN PERDER RACIONES' },
   veterano: { nombre: 'VETERANO', reto: 'LLEGA A LA OLEADA 10' },
   leyenda: { nombre: 'LEYENDA', reto: 'LLEGA A LA OLEADA 20' },
 } as const;

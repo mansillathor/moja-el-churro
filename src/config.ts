@@ -41,11 +41,11 @@ export const MARTILLAZO = {
 
 export type TipoMejora = 'abanico' | 'fuelle' | 'perfora' | 'temple' | 'martillo';
 export const MEJORAS: Record<TipoMejora, { nombre: string; dura: number; color: number }> = {
-  abanico: { nombre: 'ABANICO DE CHISPAS', dura: 7, color: 0xffe06a },
-  fuelle: { nombre: 'FORJA FRESCA', dura: 7, color: 0x5fd8ff },
-  perfora: { nombre: 'CHISPAS PERFORANTES', dura: 7, color: 0xd08bff },
-  temple: { nombre: 'ESCUDO TEMPLADO', dura: 0, color: 0xe8edf2 },   // dura hasta el primer golpe
-  martillo: { nombre: '+1 BOMBA', dura: 0, color: 0xff7a1a },
+  abanico: { nombre: 'ABANICO DE CHURROS', dura: 7, color: 0xffe06a },
+  fuelle: { nombre: 'ACEITE FRESCO', dura: 7, color: 0x5fd8ff },
+  perfora: { nombre: 'CHURROS CRUJIENTES', dura: 7, color: 0xd08bff },
+  temple: { nombre: 'CUCURUCHO DE PAPEL', dura: 0, color: 0xe8edf2 },   // dura hasta el primer golpe
+  martillo: { nombre: '+1 CHOCOLATE', dura: 0, color: 0xff7a1a },
 };
 export const BAJAS_POR_MEJORA = 26; // cae una mejora cada 26 enemigos, más o menos
 
@@ -58,12 +58,12 @@ export const COMBO = {
 // Mejoras para toda la partida: se elige una tras cada jefe
 export type TipoPermanente = 'fuelles' | 'ancha' | 'rojo' | 'tiempo' | 'bomba' | 'fuego';
 export const PERMANENTES: Record<TipoPermanente, { nombre: string; efecto: string; max: number; valor: number; color: number }> = {
-  fuelles: { nombre: 'FUELLES NUEVOS', efecto: 'LA FORJA SE ENFRIA ANTES', max: 3, valor: 0.2, color: 0x5fd8ff }, // +20% por nivel
-  ancha: { nombre: 'CHISPA GRUESA', efecto: 'CHISPAS MAS ANCHAS', max: 2, valor: 7, color: 0xffe06a },            // px por lado
-  rojo: { nombre: 'ACERO VIVO', efecto: 'LLEGAS ANTES AL ROJO', max: 2, valor: 0.07, color: 0xff4a12 },            // baja el umbral
-  tiempo: { nombre: 'BUEN TEMPLE', efecto: 'LAS MEJORAS DURAN MAS', max: 2, valor: 0.35, color: 0xd08bff },        // +35% por nivel
-  bomba: { nombre: 'TERCER MARTILLO', efecto: 'LLEVAS UNA BOMBA MAS', max: 1, valor: 1, color: 0xff7a1a },
-  fuego: { nombre: 'CUARTO FUEGO', efecto: 'TIENES UN FUEGO MAS', max: 1, valor: 1, color: 0xffb030 },
+  fuelles: { nombre: 'FREIDORA NUEVA', efecto: 'EL ACEITE SE ENFRIA ANTES', max: 3, valor: 0.2, color: 0x5fd8ff }, // +20% por nivel
+  ancha: { nombre: 'DOBLE DE MASA', efecto: 'CHURROS MAS ANCHOS', max: 2, valor: 7, color: 0xffe06a },            // px por lado
+  rojo: { nombre: 'FUEGO VIVO', efecto: 'LLEGAS ANTES AL PUNTO', max: 2, valor: 0.07, color: 0xff4a12 },            // baja el umbral
+  tiempo: { nombre: 'BUENA MANO', efecto: 'LAS MEJORAS DURAN MAS', max: 2, valor: 0.35, color: 0xd08bff },        // +35% por nivel
+  bomba: { nombre: 'TERCERA JARRA', efecto: 'LLEVAS UN CHOCOLATE MAS', max: 1, valor: 1, color: 0xff7a1a },
+  fuego: { nombre: 'CUARTA RACION', efecto: 'TIENES UNA RACION MAS', max: 1, valor: 1, color: 0xffb030 },
 };
 
 export const JEFE = {
@@ -97,10 +97,10 @@ export const LLUVIA = { dura: 13, cada: 0.85, cadaMin: 0.4, vel: 150, menaCada: 
 
 // El escenario cambia tras cada jefe
 export const SECTORES = [
-  { nombre: 'BORDE EXTERIOR', fondo: 0x0b0710, nube: 0x4a2a7a, estrellas: 0xffffff },
-  { nombre: 'NEBULOSA ROJA', fondo: 0x160609, nube: 0xb0301c, estrellas: 0xffc0a0 },
-  { nombre: 'MAR DE CENIZA', fondo: 0x0c1014, nube: 0x4a6a7c, estrellas: 0xc8dce8 },
-  { nombre: 'EL NIDO', fondo: 0x07100a, nube: 0x3f8a2c, estrellas: 0xd0ffa8 },
+  { nombre: 'PLAZA DEL PUEBLO', fondo: 0x0b0710, nube: 0x4a2a7a, estrellas: 0xffffff },
+  { nombre: 'LA VERBENA', fondo: 0x160609, nube: 0xb0301c, estrellas: 0xffc0a0 },
+  { nombre: 'LA MADRUGADA', fondo: 0x0c1014, nube: 0x4a6a7c, estrellas: 0xc8dce8 },
+  { nombre: 'LA RESACA', fondo: 0x07100a, nube: 0x3f8a2c, estrellas: 0xd0ffa8 },
 ];
 
 export const OLEADAS = {

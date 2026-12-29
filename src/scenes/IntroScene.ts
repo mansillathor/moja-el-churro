@@ -11,11 +11,11 @@ import { tabla } from '../records';
 
 // Desde dónde entra cada letra: posición inicial y giro
 const ENTRADAS = [
-  { k: 'F', x: -160, y: 120, giro: -200 },
-  { k: 'O', x: 120, y: -200, giro: 160 },
-  { k: 'R', x: 270, y: ALTO + 160, giro: -120 },
-  { k: 'G', x: 420, y: -200, giro: -160 },
-  { k: 'E', x: ANCHO + 160, y: 160, giro: 200 },
+  { k: 'M', x: -160, y: 120, giro: -200, fx: 139, fy: 184 },
+  { k: 'O', x: 120, y: -200, giro: 160, fx: 226, fy: 184 },
+  { k: 'J', x: 420, y: -200, giro: -160, fx: 313, fy: 184 },
+  { k: 'A', x: ANCHO + 160, y: 160, giro: 200, fx: 400, fy: 184 },
+  { k: 'EL', x: 270, y: ALTO + 160, giro: -120, fx: 270, fy: 278 },
 ];
 
 export class IntroScene extends Phaser.Scene {
@@ -47,17 +47,17 @@ export class IntroScene extends Phaser.Scene {
 
     ENTRADAS.forEach((e, i) => {
       const l = this.add.image(e.x, e.y, 'letra_' + e.k).setAngle(e.giro).setScale(2.4).setDepth(5);
-      this.finales.push(() => l.setPosition(98 + i * 87, 190).setAngle(0).setScale(1));
+      this.finales.push(() => l.setPosition(e.fx, e.fy).setAngle(0).setScale(1));
       this.tweens.add({
-        targets: l, x: 98 + i * 87, y: 190, angle: 0, scale: 1,
+        targets: l, x: e.fx, y: e.fy, angle: 0, scale: 1,
         delay: 350 + i * 260, duration: 520, ease: 'Cubic.easeIn',
         onComplete: () => this.choque(l.x, l.y, 14, 0.004),
       });
     });
 
-    // El 9 cae el último, desde "la cámara", con el golpe más fuerte
+    // CHURRO cae el último, desde "la cámara", con el golpe más fuerte
     const halo = this.add.image(270, 362, 'brillo').setTint(0xff5a10).setScale(3.6).setAlpha(0).setBlendMode('ADD').setDepth(3);
-    const nueve = this.add.image(270, 362, 'letra_9').setScale(9).setAlpha(0).setDepth(6);
+    const churro = this.add.image(270, 380, 'letra_CHURRO').setScale(5).setAlpha(0).setDepth(6);
     const rematar = () => {
       this.choque(270, 362, 50, 0.014);
       if (!REDUCIR_MOVIMIENTO) this.cameras.main.flash(180, 255, 190, 110);
@@ -66,9 +66,9 @@ export class IntroScene extends Phaser.Scene {
       if (!REDUCIR_MOVIMIENTO) this.tweens.add({ targets: halo, alpha: 0.25, yoyo: true, repeat: -1, duration: 900 });
       this.presentar();
     };
-    this.finales.push(() => { nueve.setScale(1).setAlpha(1); rematar(); });
+    this.finales.push(() => { churro.setScale(1).setAlpha(1); rematar(); });
     this.tweens.add({
-      targets: nueve, scale: 1, alpha: 1, delay: 2250, duration: 420, ease: 'Quart.easeIn',
+      targets: churro, scale: 1, alpha: 1, delay: 2250, duration: 420, ease: 'Quart.easeIn',
       onComplete: rematar,
     });
 
@@ -113,13 +113,13 @@ export class IntroScene extends Phaser.Scene {
     const texto = (y: number, t: string, tam: number, color: string) =>
       this.add.text(270, y, t, { fontFamily: FUENTE, fontSize: `${tam}px`, color, align: 'center', lineSpacing: tam < 14 ? 5 : 10 }).setOrigin(0.5).setDepth(8);
 
-    texto(500, 'DEFIENDE LA FORJA', 16, '#ffc58a');
+    texto(500, 'QUE NO QUEDE TAZA SIN MOJAR', 16, '#ffc58a');
     const m = tabla()[0];
     if (m) texto(36, `RECORD: ${m.nombre} ${String(m.puntos).padStart(6, '0')}`, 14, '#ffe06a');
     this.btnLogros = new Boton(this, 152, 88, 212, 40, `LOGROS ${totalLogros()}/${TODOS.length}`, 13, 8);
     this.btnReto = new Boton(this, 388, 88, 212, 40, 'RETO DIARIO', 13, 8);
 
-    // Estampa: Brasa frente a la Espora, sobre el tejado de la fundición
+    // Estampa: el churrero en su mostrador y el desayuno que se le viene encima
     this.add.image(270, ALTO, 'fundicion').setOrigin(0.5, 1).setDepth(2);
     this.add.image(270, 790, 'brillo').setTint(0xff6a14).setAlpha(0.35).setScale(3).setBlendMode('ADD').setDepth(1);
     this.brasa = new Brasa(this, 270, 752);
@@ -132,14 +132,14 @@ export class IntroScene extends Phaser.Scene {
     const tactil = esTactil();
     const p = texto(575, tactil ? 'TOCA PARA\nEMPEZAR' : 'PULSA ENTER\nPARA EMPEZAR', 16, '#ffffff');
     this.tweens.add({ targets: p, alpha: 0.15, yoyo: true, repeat: -1, duration: 650, ease: 'Stepped' });
-    texto(908, tactil ? 'DEDO ABAJO: SOLO MOVER\nDEDO ARRIBA: MOVER Y FORJAR\nBOMBA: TOCA EL MARTILLO' : 'MOVER: FLECHAS O A-D\nFORJAR: ESPACIO O G  BOMBA: B O H\nP: PAUSA  M: SONIDO\nL: LOGROS  R: RETO DIARIO\n1, 2, 3: PROBAR JEFES', 12, '#ffe9c8')
+    texto(908, tactil ? 'DEDO ABAJO: SOLO MOVER\nDEDO ARRIBA: MOVER Y FREIR\nCHOCOLATAZO: TOCA LA JARRA' : 'MOVER: FLECHAS O A-D\nFREIR: ESPACIO O G\nCHOCOLATAZO: B O H\nP: PAUSA  M: SONIDO  L: LOGROS\nR: RETO DIARIO  1, 2, 3: PROBAR JEFES', 12, '#ffe9c8')
       .setBackgroundColor('#231f2a').setPadding(10, 6, 10, 6);
   }
 
   update(_t: number, ms: number) {
     const dt = Math.min(ms, 50) / 1000;
     this.estrellas.update(dt);
-    // Brasa trabaja en el yunque mientras espera
+    // El churrero fríe mientras espera
     if (this.brasa && !REDUCIR_MOVIMIENTO) {
       this.ritmo -= dt;
       if (this.ritmo <= 0) { this.ritmo = 0.8; this.chispas.explode(7, 270, 745); }
