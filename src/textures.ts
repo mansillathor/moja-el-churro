@@ -8,9 +8,8 @@ const PALETA: Record<string, string> = {
   p: '#6b4220', P: '#c98a45', Q: '#f0c078',   // pan
   z: '#4fa8c8', Z: '#a8e4f4',                 // tarro de cristal y alas
   c: '#8a82a0', C: '#e4deee', H: '#ffffff', r: '#b8b0cc', // terrón
-  // Colores que usan los jefes, que aún no tienen dibujo propio
   a: '#7a6e96',                               // mosca
-  g: '#3f7a1c', G: '#7cc42a', v: '#6a2bb0', V: '#a855f0',
+  B: '#3a6ab0',                               // sobres de azúcar
 };
 
 // Taza de chocolate: dibujo entero, por el asa
@@ -32,7 +31,7 @@ const COSTRA = [ // pan duro
 const VAINA = [ // bote de azúcar con moscas dentro
   '....sss', '..sSSSS', '..sssss', '..zZZZZ', '.zZZZZZ', '.zZKKZZ', '.zZZKKZ', '.zZZZZZ', '.zZZZKK', '.zWWWWW', '.zWWWHW', '.zWHWWW', '.zWWWWW', '.zzWWWW', '..zzzzz',
 ];
-const ESQUIRLA = ['.......v', '.....vvV', '...vvVVW', '.vvVVWWW', 'vVVVVVWW', '.vvVVVVV', '...vvvVV', '.....vvv'];
+const SOBRE = ['bbbbbbbb', 'bWWWWWWW', 'bWBBBBBB', 'bWBWWWWW', 'bWBWWWWW', 'bWBBBBBB', 'bWWWWWWW', 'bbbbbbbb']; // sobre de azúcar
 const LARVA = ['ZZ...', 'ZZZaa', '.ZZaa', '..aRR', '.aaRR', 'a.aaa', '..a.a']; // mosca
 const ESCORIA = [ // terrón de azúcar
   '..ccccc', '.cHHHHH', 'cHHCHHH', 'cHCCCCC', 'cCCrCCC', 'cCCCCCr', 'cCrCCCC', 'cCCCCrC', 'crCCCCC', '.crrrrr', '..ccccc',
@@ -83,90 +82,93 @@ const ICONOS: Record<string, string[]> = {
   martillo: ['.1.1.1...', '.1.1.1...', '.........', '1111111..', '111111111', '1111111.1', '111111111', '.11111...', '1111111..'],
 };
 
-// Jefe: la Matriz, un hongo catedral coronado de cristales. Se calcula por píxel.
-function matriz(s: Phaser.Scene, clave: string, modo: 'cerrado' | 'abierto' | 'blanco') {
-  const W = 46, H = 42, P = 4;
+type Modo = 'cerrado' | 'abierto' | 'blanco';
+type Pinta = (x: number, y: number, w: number, h: number, col: string) => void;
+// Lienzo de un jefe en píxeles de 4; en "blanco" sale solo la silueta, para el destello de impacto
+function jefe(s: Phaser.Scene, clave: string, an: number, al: number, modo: Modo, dibuja: (r: Pinta) => void) {
+  lienzo(s, clave, an * 4, al * 4, c => dibuja((x, y, w, h, col) => {
+    c.fillStyle = modo === 'blanco' ? '#ffffff' : col; c.fillRect(x * 4, y * 4, w * 4, h * 4);
+  }));
+}
+
+// La Cafetera: máquina de bar con dos manómetros por ojos
+function cafetera(s: Phaser.Scene, clave: string, modo: Modo) {
+  jefe(s, clave, 46, 42, modo, r => {
+    const abre = modo === 'abierto', ROJO = '#c8322a', LUZ = '#ff7058', SOM = '#7a1a18';
+    for (const x of [9, 20, 31]) { r(x, 0, 6, 4, BLA); r(x, 0, 6, 1, '#6b3416'); r(x + 6, 1, 1, 2, GRI); r(x + 5, 1, 1, 3, GRI); } // tazas
+    r(6, 4, 34, 2, C.cla); r(6, 5, 34, 1, C.ace);
+    r(3, 6, 40, 26, C.osc); r(4, 6, 38, 25, ROJO); r(4, 6, 38, 3, C.cla); r(4, 6, 38, 1, '#e8edf2');
+    r(4, 9, 2, 22, LUZ); r(39, 9, 3, 22, SOM); r(4, 29, 38, 2, SOM);
+    for (const [x, l] of [[0, 1], [43, 0]]) { r(x, 13, 3, 2, C.cla); r(x + (l ? 0 : 1), 15, 2, 14, C.cla); r(x + (l ? 0 : 1), 28, 2, 2, C.osc); } // vapor
+    for (const [x, l] of [[10, 1], [26, -1]]) {
+      r(x + 1, 11, 8, 10, C.osc); r(x, 12, 10, 8, C.osc);
+      r(x + 1, 12, 8, 8, C.cla);
+      if (abre) {
+        r(x + 2, 13, 6, 6, '#fff3b0'); r(x + (l > 0 ? 5 : 3), 15, 2, 3, '#1c0f14'); r(x + 2, 18, 6, 1, C.bra);
+      } else {
+        r(x + 2, 13, 6, 6, SOM); r(x + 2, 16, 6, 1, '#1c0f14');
+      }
+      for (let k = 0; k < 5; k++) r(l > 0 ? x + k * 2 : x + 8 - k * 2, 9 + Math.floor(k * 0.8), 2, 2, '#1c0f14'); // ceño
+    }
+    r(13, 23, 20, 6, C.osc);
+    if (abre) { r(14, 24, 18, 5, '#8a3a14'); r(15, 25, 16, 4, C.bra); r(18, 26, 10, 3, C.ama); r(14, 24, 18, 1, BLA); }
+    else for (let x = 14; x < 32; x += 3) r(x, 24, 2, 4, C.cla);
+    r(4, 32, 3, 7, C.ace); r(39, 32, 3, 7, C.ace);
+    for (const x of [12, 26]) {
+      r(x, 32, 8, 2, C.cla); r(x + 1, 34, 6, 1, C.osc); r(x + (x < 20 ? -4 : 6), 33, 6, 2, '#3a2018'); r(x + 2, 35, 1, 1, C.cla); r(x + 5, 35, 1, 1, C.cla);
+      if (abre) { r(x + 2, 36, 1, 3, '#a85a28'); r(x + 5, 36, 1, 3, '#a85a28'); }
+    }
+    r(4, 39, 38, 2, C.ace); r(4, 39, 38, 1, C.cla); r(7, 41, 5, 1, C.osc); r(34, 41, 5, 1, C.osc);
+  });
+}
+
+// El Azucarero: loza redonda con tapa y muy malas pulgas. Se calcula por píxel.
+function azucarero(s: Phaser.Scene, clave: string, modo: Modo) {
+  const W = 38;
   const color = (x: number, y: number): string | null => {
-    const d = Math.abs(x + 0.5 - W / 2);
-    // ojo
-    const o = (d / 8) ** 2 + ((y - 20) / 5) ** 2;
-    if (o < 1.5 && y > 13) {
-      if (o > 1) return '#4a1550';
-      if (modo === 'cerrado') return y === 20 ? '#170a1c' : '#7d3a86';
-      return d < 1.6 ? '#170a1c' : o < 0.35 ? '#fff0b8' : '#ff5fa8';
+    const lado = x + 0.5 - W / 2, d = Math.abs(lado);
+    if (y < 4 && d < (y === 0 ? 1.6 : 2.6)) return y === 0 ? '#a8c8f0' : '#3a6ab0';
+    const tapa = (d / 14) ** 2 + ((y - 12) / 9) ** 2;
+    if (y < 12 && tapa < 1) return tapa > 0.82 ? GRI : y === 8 ? '#3a6ab0' : lado < -4 && y < 8 ? '#ffffff' : BLA;
+    if (y >= 12 && y < 14 && d < 15.5) return y === 12 ? '#ffffff' : '#3a6ab0';
+    const cuenco = (d / 16) ** 2 + ((y - 20) / 15) ** 2;
+    if (y >= 14 && cuenco < 1) {
+      // cara
+      if (d > 2.4 && d < 9 && Math.abs(y - (15.5 + (9 - d) * 0.45)) < 1) return '#1c0f14';
+      if (d > 3 && d < 7.6 && y >= 19 && y < 23) return d > 3.6 && d < 5.6 && y > 19 ? '#1c0f14' : '#ffe06a';
+      if (d < 7 && y >= 25 && y < 30) return y === 25 && Math.floor(d) % 2 === 0 ? '#ffffff' : y > 27 && d < 4 ? '#e8453a' : '#1c0f14';
+      if (y === 31 && Math.floor(d) % 3 === 0) return '#3a6ab0';
+      return cuenco > 0.84 ? GRI : lado < -9 ? '#ffffff' : BLA;
     }
-    // sombrero
-    const c = (d / 22) ** 2 + ((y - 23) / 15) ** 2;
-    if (c < 1 && y < 25) {
-      const lunar = [[11, 14], [17, 20], [5, 11]].some(([a, b]) => (d - a) ** 2 + (y - b) ** 2 < 4.5);
-      if (lunar) return '#d8ff6a';
-      return c > 0.86 ? '#2c5a14' : c > 0.62 || y > 22 ? '#4f8f22' : '#7cc42a';
-    }
-    // cristales de la corona
-    for (const [a, alto] of [[0, 0], [8, 4], [15, 9]]) {
-      const m = (y - alto) * 0.32;
-      if (y >= alto && y < 20 && Math.abs(d - a) < m + 0.6) return d - a < -0.3 ? '#ecc9ff' : d - a < m * 0.4 ? '#a855f0' : '#6a2bb0';
-    }
-    // láminas, tallo y raíces
-    if (y >= 25 && y < 28 && d < 20 - (y - 25) * 3) return Math.floor(d) % 2 ? '#6a2bb0' : '#3a1450';
-    if (y >= 28 && y < 34 && d < 9 - (y - 28) * 0.5) return d > 6 ? '#7d6a55' : '#c9b79a';
-    if (y >= 33) for (const [a, l] of [[1, 41], [4, 39], [7, 36]]) if (y < l && Math.abs(d - a - Math.sin(y) * 0.6) < 0.9) return '#c9b79a';
+    const asa = Math.hypot(d - 15, y - 20);
+    if (asa < 4 && asa > 2 && d > 13) return GRI;
+    if (y >= 33 && y < 37 && d < 9) return y === 36 ? GRI : '#3a6ab0';
     return null;
   };
-  lienzo(s, clave, W * P, H * P, c => {
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const k = color(x, y);
-      if (k) { c.fillStyle = modo === 'blanco' ? '#ffffff' : k; c.fillRect(x * P, y * P, P, P); }
-    }
+  jefe(s, clave, W, W, modo, r => {
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const k = color(x, y); if (k) r(x, y, 1, 1, k); }
   });
 }
 
-// Segundo jefe: geoda partida, roca por fuera y cristal con núcleo brillante por dentro
-function geoda(s: Phaser.Scene, clave: string, blanco: boolean) {
-  const W = 38, P = 4, m = W / 2;
-  lienzo(s, clave, W * P, W * P, c => {
-    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
-      const dx = x + 0.5 - m, dy = y + 0.5 - m, a = Math.atan2(dy, Math.abs(dx));
-      const borde = 17 + Math.sin(a * 7) * 1.2 + Math.cos(a * 3) * 0.8, d = Math.hypot(dx, dy);
-      if (d > borde) continue;
-      const faceta = Math.floor(((a + Math.PI) / Math.PI) * 9);
-      let k: string;
-      if (d > borde - 2) k = '#2b2838';
-      else if (d > borde - 5) k = dy < -4 ? '#7d7890' : '#565168';
-      else if (d > borde - 6.2) k = '#e8e0ff';
-      else if (d > 7) k = ['#1f6f9c', '#2f9cc8', '#6fd6f0'][(faceta + (d > 10 ? 1 : 0)) % 3];
-      else if (d > 5.4) k = '#123a5a';
-      else k = d < 2.2 ? '#ffffff' : d < 4 ? '#ffd0f0' : '#ff5fc0';
-      c.fillStyle = blanco ? '#ffffff' : k;
-      c.fillRect(x * P, y * P, P, P);
-    }
-  });
-}
-
-// Tercer jefe: prensa de la fundición tomada por la Espora
-function prensa(s: Phaser.Scene, clave: string, modo: 'cerrado' | 'abierto' | 'blanco') {
-  const P = 4;
-  lienzo(s, clave, 36 * P, 36 * P, c => {
-    const r = (x: number, y: number, w: number, h: number, col: string) => {
-      c.fillStyle = modo === 'blanco' ? '#ffffff' : col; c.fillRect(x * P, y * P, w * P, h * P);
-    };
-    r(11, 0, 14, 5, C.osc); r(12, 0, 12, 4, C.ace); r(12, 0, 3, 4, C.cla);        // anclaje
-    r(2, 5, 32, 22, C.osc); r(3, 5, 30, 21, C.ace); r(3, 5, 30, 2, C.cla); r(3, 5, 2, 21, C.cla); // cuerpo
-    r(4, 24, 28, 2, '#3f4552');
-    for (const [x, y] of [[6, 9], [29, 9], [6, 21], [29, 21]]) r(x, y, 2, 2, C.luz);
-    r(9, 10, 18, 12, C.osc);                                                      // boca del horno
-    if (modo === 'cerrado') {
-      for (let y = 11; y < 21; y += 2) { r(10, y, 16, 1, '#7d8696'); r(10, y + 1, 16, 1, '#3f4552'); }
-    } else {
-      r(10, 11, 16, 10, '#c23a10'); r(11, 13, 14, 8, C.bra); r(13, 15, 10, 6, C.ama); r(16, 17, 4, 4, '#ffffff');
-    }
-    r(0, 27, 36, 9, C.osc); r(1, 27, 34, 8, '#747d8c'); r(1, 27, 34, 1, C.cla);   // maza
-    for (let x = 1; x < 35; x += 6) for (let i = 0; i < 4; i++) r(Math.min(34, x + i), 30 + i, Math.min(3, 35 - x - i), 1, C.cob2);
-    // hongos y cristales que la invaden
-    for (const [x, y, w] of [[1, 3, 8], [27, 2, 8], [30, 15, 6]]) {
-      r(x + 1, y, w - 2, 1, '#7cc42a'); r(x, y + 1, w, 2, '#7cc42a'); r(x + 1, y + 1, 2, 1, '#d8ff6a'); r(x, y + 3, w, 1, '#3f7a1c');
-    }
-    r(0, 14, 2, 6, '#a855f0'); r(1, 11, 2, 7, '#6a2bb0'); r(0, 16, 1, 3, '#ecc9ff');
+// El Inspector de Sanidad: baja colgado de una barra y lo clausura todo con su sello gigante
+function inspector(s: Phaser.Scene, clave: string, modo: Modo) {
+  jefe(s, clave, 36, 36, modo, r => {
+    const abre = modo === 'abierto', AZ = '#2a3a68', piel = abre ? '#f08868' : PIEL;
+    r(12, 0, 12, 1, AZ); r(10, 1, 16, 3, AZ); r(10, 1, 16, 1, '#4a5a90'); r(16, 1, 4, 2, C.ama); r(8, 4, 20, 1, '#141c38'); // gorra
+    r(11, 5, 14, 9, piel); r(9, 7, 2, 4, PIE2); r(25, 7, 2, 4, PIE2); r(11, 5, 1, 4, '#8a8090'); r(24, 5, 1, 4, '#8a8090');
+    r(12, 7, 5, 4, C.osc); r(19, 7, 5, 4, C.osc); r(17, 8, 2, 1, C.osc);                                                  // gafas
+    if (abre) { r(13, 8, 3, 2, '#ffffff'); r(20, 8, 3, 2, '#ffffff'); r(14, 8, 1, 2, '#1c0f14'); r(21, 8, 1, 2, '#1c0f14'); }
+    else { r(13, 8, 3, 2, '#a8e4f4'); r(20, 8, 3, 2, '#a8e4f4'); r(13, 8, 1, 1, '#ffffff'); r(20, 8, 1, 1, '#ffffff'); }
+    r(17, 9, 2, 2, PIE2); r(13, 11, 10, 1, '#8a8090'); r(12, 12, 2, 1, '#8a8090'); r(22, 12, 2, 1, '#8a8090');
+    if (abre) { r(15, 12, 6, 2, '#1c0f14'); r(27, 5, 1, 2, '#a8e4f4'); r(8, 6, 1, 2, '#a8e4f4'); } else r(16, 12, 4, 1, '#7a3418');
+    r(3, 14, 30, 11, C.osc); r(4, 14, 28, 11, BLA); r(4, 14, 1, 11, '#ffffff'); r(30, 15, 2, 10, GRI);                    // bata
+    r(14, 14, 8, 3, '#7a9ad0'); r(17, 14, 2, 7, ROJ); r(16, 19, 4, 2, ROJ); r(8, 17, 1, 8, GRI); r(27, 17, 1, 8, GRI);
+    r(7, 18, 6, 6, '#8a5a2a'); r(8, 19, 4, 5, '#ffffff'); r(9, 18, 2, 1, C.cla);                                          // carpeta
+    for (const y of [20, 22]) r(8, y, 3, 1, abre ? ROJ : GRI);
+    r(22, 18, 5, 2, '#4aa860'); r(24, 17, 1, 4, '#4aa860');                                                              // cruz de Sanidad
+    r(10, 25, 16, 2, '#5a2a14'); r(10, 25, 16, 1, '#a8603a');
+    r(0, 27, 36, 9, C.osc); r(1, 27, 34, 5, '#8a4a24'); r(1, 27, 34, 1, '#c8804a'); r(1, 32, 34, 3, ROJ); r(1, 34, 34, 1, ROJ2); // sello
+    for (let x = 4; x < 32; x += 6) { r(x, 29, 3, 2, '#5a2a14'); }
   });
 }
 
@@ -248,16 +250,11 @@ export function crearTexturas(s: Phaser.Scene) {
   piezas('lingote', 9, 2, [[0, 0, 9, 2, C.ama], [2, 0, 5, 1, '#fff3b0']]);
   piezas('jarra', 13, 14, JARRA);
 
-  matriz(s, 'matriz', 'cerrado');
-  matriz(s, 'matriz_abierta', 'abierto');
-  matriz(s, 'matriz_b', 'blanco');
-  geoda(s, 'geoda', false);
-  geoda(s, 'geoda_abierta', false);
-  geoda(s, 'geoda_b', true);
-  prensa(s, 'prensa', 'cerrado');
-  prensa(s, 'prensa_abierta', 'abierto');
-  prensa(s, 'prensa_b', 'blanco');
-  enemigo(s, 'esquirla', ESQUIRLA, { v: '#1f6f9c', V: '#4fbce0', W: '#e0fbff' });
+  // Las claves son las internas de cada tipo de jefe (ver boss.ts)
+  for (const [clave, dibuja] of [['matriz', cafetera], ['geoda', azucarero], ['prensa', inspector]] as const) {
+    dibuja(s, clave, 'cerrado'); dibuja(s, clave + '_abierta', 'abierto'); dibuja(s, clave + '_b', 'blanco');
+  }
+  enemigo(s, 'esquirla', SOBRE);
 
   for (const [k, filas] of Object.entries(ICONOS)) {
     const col = '#' + MEJORAS[k as TipoMejora].color.toString(16).padStart(6, '0');

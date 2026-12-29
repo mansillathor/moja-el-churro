@@ -68,10 +68,10 @@ export abstract class Jefe {
   destruir() { this.o.destroy(); }
 }
 
-/** La Matriz: ojo que se abre para atacar. A media vida se enfurece. */
+/** La Cafetera: manómetros que se abren para atacar. A media vida se enfurece. */
 class Matriz extends Jefe {
-  readonly nombre = 'LA MATRIZ';
-  readonly consejo = 'ATACA CUANDO ABRA EL OJO';
+  readonly nombre = 'LA CAFETERA';
+  readonly consejo = 'ATACA CUANDO ABRA LOS OJOS';
   readonly mw = 78; readonly mh = 56;
   private fase = JEFE.tCerrado + 1; private ataque = 0; private quedan = 0; private ritmo = 0; private giro = 0;
 
@@ -112,11 +112,11 @@ class Matriz extends Jefe {
   }
 }
 
-/** La Geoda: cuatro esquirlas giran y paran las chispas; lanza rayos en columna. */
+/** El Azucarero: cuatro sobres giran y paran los churros; suelta chorros de azúcar en columna. */
 const RAYO = { aviso: 1.15, dura: 0.4, ancho: 18 };
 class Geoda extends Jefe {
-  readonly nombre = 'LA GEODA';
-  readonly consejo = 'ROMPE LAS ESQUIRLAS\nHUYE DE LAS COLUMNAS DE LUZ';
+  readonly nombre = 'EL AZUCARERO';
+  readonly consejo = 'ROMPE LOS SOBRES\nHUYE DE LOS CHORROS DE AZUCAR';
   readonly mw = 58; readonly mh = 58;
   private esquirlas: { o: Phaser.GameObjects.Image; vida: number; vuelve: number; destello: number }[];
   private rayos: { x: number; t: number }[] = [];
@@ -194,12 +194,12 @@ class Geoda extends Jefe {
       if (r.t < RAYO.aviso) {
         // Aviso: columna tenue que se estrecha hasta disparar
         const p = r.t / RAYO.aviso;
-        this.g.fillStyle(0x7df0ff, 0.1 + p * 0.12).fillRect(r.x - RAYO.ancho, 0, RAYO.ancho * 2, SUELO_Y);
+        this.g.fillStyle(0xffe0a8, 0.1 + p * 0.12).fillRect(r.x - RAYO.ancho, 0, RAYO.ancho * 2, SUELO_Y);
         this.g.fillStyle(0xffffff, 0.4 + p * 0.5).fillRect(r.x - 2, 0, 4, SUELO_Y);
       } else {
         if (antes < RAYO.aviso && r === this.rayos[0]) a.rayo();
-        this.g.fillStyle(0x3aa8ff, 0.6).fillRect(r.x - RAYO.ancho - 6, 0, RAYO.ancho * 2 + 12, SUELO_Y);
-        this.g.fillStyle(0xc8f8ff, 1).fillRect(r.x - RAYO.ancho + 6, 0, RAYO.ancho * 2 - 12, SUELO_Y);
+        this.g.fillStyle(0xe0a860, 0.6).fillRect(r.x - RAYO.ancho - 6, 0, RAYO.ancho * 2 + 12, SUELO_Y);
+        this.g.fillStyle(0xfffaf0, 1).fillRect(r.x - RAYO.ancho + 6, 0, RAYO.ancho * 2 - 12, SUELO_Y);
       }
     }
     this.rayos = this.rayos.filter(r => r.t < RAYO.aviso + RAYO.dura);
@@ -225,10 +225,10 @@ class Geoda extends Jefe {
   destruir() { super.destruir(); this.g.destroy(); for (const e of this.esquirlas) e.o.destroy(); }
 }
 
-/** La Prensa: te busca, avisa, cae. Al subir enseña el horno y es cuando duele. */
+/** El Inspector: te busca, avisa y cae con su sello. Al subir va sofocado y es cuando duele. */
 class Prensa extends Jefe {
-  readonly nombre = 'LA PRENSA';
-  readonly consejo = 'ESQUIVA EL GOLPE\nATACA MIENTRAS SUBE';
+  readonly nombre = 'EL INSPECTOR';
+  readonly consejo = 'ESQUIVA EL SELLO\nATACA MIENTRAS SUBE';
   readonly mw = 70; readonly mh = 62;
   estado: 'busca' | 'avisa' | 'cae' | 'clavada' | 'sube' = 'busca';
   private reloj = 2; private xObjetivo = 270; private goteo = 1.2; private seguidos = 0;
@@ -270,7 +270,7 @@ class Prensa extends Jefe {
           o.y = abajo;
           this.pasar('clavada', 0.55);
           a.impacto(o.x, SUELO_Y);
-          // El golpe desprende escoria del techo, lejos de la prensa para que dé tiempo a verla
+          // El golpe desprende terrones del techo, lejos del sello para que dé tiempo a verla
           for (let i = 0; i < (this.furioso ? 2 : 1); i++) a.roca(o.x > ANCHO / 2 ? Phaser.Math.Between(30, o.x - 130) : Phaser.Math.Between(o.x + 130, ANCHO - 30));
         }
         break;
@@ -289,14 +289,14 @@ class Prensa extends Jefe {
     this.pintar();
   }
 
-  // Pistón que la sujeta al techo y sombra de aviso en el suelo
+  // Barra que lo sujeta al techo y sombra de aviso en el suelo
   private pintar() {
     const { x, y } = this.o, g = this.g.clear(), alto = Math.max(0, y - 60);
     g.fillStyle(0x2a2430).fillRect(x - 18, 0, 36, alto);
     g.fillStyle(0x59606e).fillRect(x - 12, 0, 24, alto);
     g.fillStyle(0x98a2b0).fillRect(x - 12, 0, 6, alto);
-    g.fillStyle(0x3f7a1c);
-    for (let k = 20; k < alto; k += 44) g.fillRect(x - 18 + (k % 88 ? 0 : 24), k, 12, 9); // hongos trepando
+    g.fillStyle(0xd8382e);
+    for (let k = 20; k < alto; k += 44) g.fillRect(x - 18 + (k % 88 ? 0 : 24), k, 12, 9); // cinta de clausurado
     if (this.estado === 'avisa' || this.estado === 'cae') {
       g.fillStyle(0xff3a1a, 0.12 + 0.1 * Math.abs(Math.sin(this.reloj * 14))).fillRect(this.xObjetivo - 72, 0, 144, SUELO_Y);
       g.fillStyle(0xff5a2a, 0.9).fillRect(this.xObjetivo - 72, SUELO_Y - 8, 144, 8);

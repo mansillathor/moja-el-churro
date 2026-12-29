@@ -864,7 +864,7 @@ export class GameScene extends Phaser.Scene {
     this.txtPuntos = texto(18, 18, '', 16, '#ffffff');
     this.txtCombo = texto(170, 16, '', 18, '#ffe06a').setOrigin(0.5, 0);
     this.txtOleada = texto(ANCHO - 18, 18, '', 16, '#ffc58a').setOrigin(1, 0);
-    this.txtJefe = texto(270, 52, 'LA MATRIZ', 13, '#ff9ac8').setOrigin(0.5, 0);
+    this.txtJefe = texto(270, 52, '', 13, '#ff9ac8').setOrigin(0.5, 0);
     this.barra = this.add.graphics().setDepth(29);
     this.txtCalor = texto(270, 864, 'ACEITE', 12, '#ffe9c8').setOrigin(0.5, 0);
     this.halo = this.add.image(270, 918, 'brillo').setTint(0xff8a2a).setScale(2.2, 1).setBlendMode('ADD').setDepth(28).setVisible(false);
